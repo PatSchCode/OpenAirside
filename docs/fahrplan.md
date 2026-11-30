@@ -8,12 +8,12 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-- **Stand vom:** 2026-11-30 (Schrittregeln und Personalzonen-Fall in 3.3 geprüft)
+- **Stand vom:** 2026-11-30 (Personalzonen-Diagnose in 3.3)
 - **Laufende Phase:** Phase 3 – Vertikaler Schnitt „Kleiner Flughafen“; Phase 2 abgeschlossen am 2026-10-19 (ADR-036, archiviert in [`docs/archiv/fahrplan-phase-2.md`](archiv/fahrplan-phase-2.md))
 - **Phasentyp:** UMSETZUNG (mit Entwurfs- und Erkundungsschritten 3.7, 3.8, 3.11, 3.12, 3.13, Phasentyp-Kontext ERKUNDUNG)
 - **Zuletzt abgeschlossen:** 3.11 `[ERLEDIGT]`. [Messung und Empfehlung](../spikes/3.11-suche-feinwege/README.md) sind mit PR #55 in `main`.
-- **Aktiver Schritt:** 3.3 `[IN ARBEIT]`. Der Check-in-Test ist mit begrenzter Suche grün (40 Takte mit Markierung, 55 ohne). Gemeinsame Schrittregeln und der Test für eine blockierende Personalzone liegen vor.
-- **Nächster Schritt:** Für den abgedeckten Fall zuerst die Meldung „Personalzone blockiert den Weg“ in FR-043 testen und im Spiel anzeigen. Feinwege, platzierbare Hinweise und Strom-Overlays folgen in 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
+- **Aktiver Schritt:** 3.3 `[IN ARBEIT]`. Der Check-in-Test ist mit begrenzter Suche grün (40 Takte mit Markierung, 55 ohne). Das Stationspanel meldet eine bestätigte Personalzonen-Sperre.
+- **Nächster Schritt:** In FR-043 eine physisch unterbrochene Verbindung von einer Zugangssperre unterscheiden und den Fall mit einer Wand im einzigen Durchgang absichern. Feinwege, platzierbare Hinweise und Strom-Overlays folgen in 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
 - **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 4 / 10 über ADR-046 bis ADR-055; neue Ursachenreflexion zu ADR-054 vor Code durchgeführt.
 
 <!-- ANCHOR:phasen-typen -->
@@ -304,7 +304,7 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 - **Akzeptanzkriterien:** `core/tests/signage.rs` (mit Beschilderung messbar kürzere Wegzeit), `core/tests/path_diagnostics.rs` und `core/tests/bottlenecks.rs` (Engpass-Diagnose mit Ursache, FR-058) grün; Overlays für Dichte, Herkunft und Ziel (FR-057); Benchmark Wegweiser unverändert in seinen Grenzen.
 - **Testsignal (FR-018):** Derselbe Passagier erreicht denselben Check-in-Eintritt. Grün erfordert eine kürzere Gehzeit und weniger betretene Zellen mit Markierung. Der dokumentierte Rotlauf auf `797899a` ergab 40/40 Takte. Der reguläre Test `cargo test -p openairside-core --locked --test signage` ergibt 40/55. Bedienzeit zählt nicht.
 - **Begrenzte Suche:** Nur am Zellzentrum beim Stationsantritt und im selben Bereich. An Zellen mit durch vier teilbarer Koordinatensumme ist ein seitlicher Schritt möglich, wenn sein Wegweiser unmittelbar wieder zum direkten Weg führt. Beide Schritte werden auch gegen das aktuelle Raster geprüft. Eine markierte oder gemiedene Zelle lässt den direkten Weg gelten. Stationen und Spielstandformat verwenden die bestehenden Daten.
-- **Grundlage für FR-043:** Wegweiser und Passagierbewegung teilen die Regeln für Zonenzugang, Diagonalen und Treppen. Der Wegweiser nutzt den Raster-Schnappschuss, die Bewegung das aktuelle Raster. Der Personalzonen-Test prüft den Halt bei noch aktivem Wegweiser, die Unerreichbarkeit nach dem Neuaufbau und den Weg zum selben Check-in nach Freigabe. Die Anzeige der Ursache ist offen.
+- **Erster Fall von FR-043:** Beim Aufbau eines Wegweisers prüft der Kern, welche Anreise allein durch das Aufheben der Personalzonen-Sperre möglich würde. Das Stationspanel zeigt den Grund auf Deutsch und Englisch, sobald das Feld den aktuellen Rasterstand abbildet. Testfälle sind die tatsächliche Sperre, eine zusätzliche Wand, ein legaler Umweg und die Freigabe bei noch altem Wegweiser. Die weiteren Sperrursachen und die grafische Bearbeitung von Personalzonen bleiben offen.
 - **Lokale Messung:** Kleines Terminal mit 10.000 Passagieren, zwei Threads, 450 ausgewertete Takte je Variante im Release-Build. p99 mit Markierungen 0,481 ms, ohne 0,581 ms. Der unveränderte FR-017-Referenzbenchmark auf demselben Linux-Host erreicht 3,691 ms p99 und 2.899 ms medianen Feldaufbau. Der kleine Vergleich misst die neue Suche, der Referenzbenchmark prüft die bestehende Baseline.
 - **Schrittregeln im FR-017-Benchmark:** Nach dem Refactor 3.055 ms medianer Feldaufbau und 2,971 ms p99. Zwei neue Feldsätze wurden während der Messung übernommen. Die Grenzen liegen bei 4.000 ms für den Feldaufbau und 4 ms für p99.
 - **Bedienabnahme (FR-057/058):** Station oder Ort, Wartezeit und Ursache am Engpass anzeigen. Farbe durch Text oder Symbol ergänzen. Dieselbe Engstelle vor und nach dem Umbau aus vergleichbaren Szenariozuständen im selben Bild darstellen. Der Test prüft Ursache und messbare Verbesserung.

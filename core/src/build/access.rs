@@ -101,6 +101,14 @@ impl Rules {
         zone_rule: false,
     };
 
+    /// Test reachability with just the staff-zone entry restriction lifted.
+    pub(crate) fn allowing_staff_zone_entry(self) -> Self {
+        Self {
+            enter_staff_zone: true,
+            ..self
+        }
+    }
+
     /// Rules under which a cell is walkable if it is walkable under `self`
     /// or `other`. Only for asking where someone may stand (the cells of a
     /// set of flow fields, ADR-045); the step rules are those of `self`.

@@ -236,14 +236,18 @@ export class TerminalPanel {
     const rows = this.doc.createElement("ul");
     for (const station of l.stations) {
       const row = this.doc.createElement("li");
-      row.textContent =
-        t("ui.terminal.station", {
-          name: { key: `ui.terminal.${station.kind}` },
-          waiting: station.backlog + station.queued,
-          backlog: station.backlog,
-          wait: station.maxWaitingTicks / 3,
-          service: station.serviceTicks / 3,
-        }) + (station.blocked ? ` ${t("ui.terminal.blocked")}` : "");
+      row.textContent = t("ui.terminal.station", {
+        name: { key: `ui.terminal.${station.kind}` },
+        waiting: station.backlog + station.queued,
+        backlog: station.backlog,
+        wait: station.maxWaitingTicks / 3,
+        service: station.serviceTicks / 3,
+      });
+      if (station.blocked) {
+        const message =
+          station.pathBlockReason === "staffZone" ? "ui.terminal.staffZone" : "ui.terminal.blocked";
+        row.textContent += ` ${t(message)}`;
+      }
       rows.append(row);
     }
     const counts = this.doc.createElement("p");

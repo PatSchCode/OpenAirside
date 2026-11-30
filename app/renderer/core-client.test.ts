@@ -265,6 +265,9 @@ describe("CoreClient", () => {
     ];
     client.handle({ type: "queryResult", session: 1, id: 7, terminalStations });
     expect(handlers.queryResult).toHaveBeenLastCalledWith(7, { terminalStations });
+    const withReason = [{ ...terminalStations[0], blocked: true, pathBlockReason: "staffZone" }];
+    client.handle({ type: "queryResult", session: 1, id: 7, terminalStations: withReason });
+    expect(handlers.queryResult).toHaveBeenLastCalledWith(7, { terminalStations: withReason });
     for (const invalid of [
       { kind: { toString: null } },
       { serviceTicks: 0 },
@@ -273,6 +276,8 @@ describe("CoreClient", () => {
       { serving: 1, leaving: 1 },
       { waitingTicks: Number.MAX_SAFE_INTEGER },
       { serviceCell: { x: 5, y: 6, floor: 3 } },
+      { pathBlockReason: "staffZone" },
+      { blocked: true, pathBlockReason: "unknown" },
     ]) {
       client.handle({
         type: "queryResult",

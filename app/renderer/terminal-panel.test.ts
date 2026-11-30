@@ -82,6 +82,31 @@ function setup() {
 }
 
 describe("terminal lesson (3.2)", () => {
+  it("names a confirmed staff-zone blockage and clears it when the route reopens", () => {
+    const doc = { createElement: (tag: string) => new Element(tag) } as unknown as Document;
+    const box = new Element("aside");
+    const i18n = new Localizer("de");
+    const panel = new TerminalPanel(doc, box as unknown as HTMLElement, i18n, vi.fn(), vi.fn());
+    panel.lesson.reset(1);
+    panel.lesson.frame(1, 1);
+    panel.lesson.catalogReady(1);
+    const points = stations();
+    const checkIn = point(points, 0);
+    checkIn.blocked = true;
+    checkIn.pathBlockReason = "staffZone";
+    panel.lesson.snapshot(1, points);
+    expect(box.text).toContain("Personalzone blockiert den Weg.");
+    i18n.use("en", BUNDLED.get("en") ?? new Map());
+    expect(box.text).toContain("Staff-only area blocks the route.");
+    delete checkIn.pathBlockReason;
+    panel.lesson.snapshot(1, points);
+    expect(box.text).toContain("Route blocked – check station access.");
+    expect(box.text).not.toContain("Staff-only area blocks the route.");
+    checkIn.blocked = false;
+    panel.lesson.snapshot(1, points);
+    expect(box.text).not.toContain("Route blocked");
+  });
+
   it("renders real waiting counts, refusals and language changes, and wires visible controls", () => {
     const doc = { createElement: (tag: string) => new Element(tag) } as unknown as Document;
     const box = new Element("aside");

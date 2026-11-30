@@ -17,12 +17,26 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 mit PR #55 abgeschlossen. 3.3 in Arbeit, begrenzte Suche beim Stationsantritt nach Rot-Grün-Nachweis integriert. Wegweiser und Bewegung teilen die Schrittregeln. Der blockierte Check-in ist als Verhaltenstest für die kommende Meldung über Personalzonen abgesichert. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für den Electron-Download liegt zur separaten Entscheidung vor.
+Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 mit PR #55 abgeschlossen. 3.3 in Arbeit, begrenzte Suche beim Stationsantritt nach Rot-Grün-Nachweis integriert. Das Stationspanel zeigt eine bestätigte Personalzonen-Sperre auf Deutsch und Englisch. Die weiteren Ursachen bleiben in FR-043. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für den Electron-Download liegt zur separaten Entscheidung vor.
 
 ---
 
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
+
+### 2026-11-30 16:39 – [SESSIONENDE] – Erster Diagnosefall in FR-043
+
+- **Dauer und Ergebnis:** Rund 14 Minuten seit Sessionstart. Der Feldaufbau berechnet die durch Personalzonen getrennten Anreisen. S-7 liefert den optionalen Grund `staffZone`, das Stationspanel zeigt den dazugehörigen Text. Begehbarkeit und Zonen des Rasters sowie das Ziel müssen zum Nachweis passen. Der Spielstand trägt weiterhin die bisherige Eingabe der Wegweiser.
+- **Rot und Grün:** Auf `0f8ba37` meldete `cargo test --locked --offline -p openairside-core --test path_diagnostics` nur `blocked`. Vitest zeigte den allgemeinen Text. Nach der Umsetzung bestehen beide. Der Kernfall prüft zusätzlich alten Wegweiser, Wegkostenänderung, Wand, legalen Umweg und Freigabe. Lokal bestanden 304 Rust-Tests, 538 TypeScript-Tests (82,24 % Zeilenabdeckung) und alle fünf Electron-Rauchtests.
+- **Leistung:** Im 64-Ziele-Referenzterminal bleibt der Feldaufbau lokal bei rund 3,0 s. Der Zwei-vCPU-Host überschritt bei 2+2 Threads den p99-Grenzwert (5,647 und 7,894 ms). Mit 1+1 Threads waren 2,916 s und 1,242 ms im Rahmen, ohne Feldübernahme im Messfenster. Eine Zusatzmessung mit zwölf Zellen der Sicherheitsdurchgänge als Personalzone benötigte 2,575–2,586 s für den Feldaufbau, bei offenen Durchgängen 2,854–2,904 s. Für die Diagnose kamen dort 9,96 MB hinzu.
+- **Offen und nächster Schritt:** Physisch unterbrochene Verbindung als nächsten Grund in FR-043 unterscheiden. Die grafische Bearbeitung von Personalzonen bleibt offen. Kein neuer Quick-Start-Schritt, keine neuen Termine aus dem Ablaufdaten-Register.
+- **Bilanz:** Ausführung ohne Delegation. Laufzeitmodell und Kontextgröße unbestimmbar. Commit mit Fahrplan-Referenz und Prüfung am Pull Request.
+
+### 2026-11-30 16:25 – [SESSIONSTART] – Wegdiagnose für Personalzonen
+
+- **Stand-Prüfung:** Sauber auf `0f8ba37`, neuer Branch `feat/3-3-personalzonen-diagnose` von `origin/main`. PR #57 gemergt, keine offenen PRs. Modellklasse und Kontextgröße unbestimmbar.
+- **Testsignal:** Der Check-in meldet im aktuellen Bild eine Personalzone als Ursache, wenn der Weg mit derselben Geometrie und aufgehobenem Personalzonen-Zugang existiert. Rot bei fehlendem Grund, falscher Zuordnung bei einer Wand oder veralteter Meldung nach Freigabe. Deutsch und Englisch nutzen den bestehenden Stationsstatus. Weitere Sperrursachen folgen als eigene Teilaufgaben.
+- **Vertragsabgleich:** S-7 ist belastbar. Ein optionaler Diagnosecode in den bestehenden Stationsdaten ergänzt den Vertrag nach Regel-008.
 
 ### 2026-11-30 14:56 – [SESSIONENDE] – Schrittregeln für 3.3 zusammengeführt
 

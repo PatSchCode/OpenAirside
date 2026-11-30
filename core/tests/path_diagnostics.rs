@@ -1,9 +1,32 @@
 //! Step 3.3: the live grid and the rebuilt guide agree about a blocked approach.
 
+use openairside_core::build::grid::COST_MARKED;
 use openairside_core::build::target::TerminalStationKind;
-use openairside_core::geometry::{CellPos, MapSize};
+use openairside_core::frame::Snapshot;
+use openairside_core::geometry::{CellPos, CellRect, MapSize};
+use openairside_core::query::{Answer, Query, answer};
 use openairside_core::wayfinding::flowfield::{ARRIVED, UNREACHABLE};
 use openairside_core::world::World;
+
+fn check_in_status(world: &World, tick: u32) -> (bool, Option<String>) {
+    let mut snapshot = Snapshot::default();
+    snapshot.capture(1, tick, world, &std::sync::Arc::default());
+    let Ok(Answer::TerminalStations(stations)) = answer(&Query::TerminalStations {}, &snapshot)
+    else {
+        panic!("terminal station telemetry missing");
+    };
+    let station = stations
+        .iter()
+        .find(|station| station.kind == TerminalStationKind::CheckIn)
+        .unwrap();
+    let payload = serde_json::to_value(station).unwrap();
+    (
+        station.blocked,
+        payload
+            .get("pathBlockReason")
+            .map(|reason| reason.as_str().expect("reason code").to_owned()),
+    )
+}
 
 #[test]
 fn a_staff_zone_blocks_check_in_until_the_passage_is_reopened() {
@@ -59,6 +82,7 @@ fn a_staff_zone_blocks_check_in_until_the_passage_is_reopened() {
         world.wayfinding().fields().dir(check_in, start),
         old_direction
     );
+    assert_eq!(check_in_status(&world, 20), (true, None), "old field");
 
     world.rebuild_fields_now(&pool);
     assert_eq!(
@@ -69,6 +93,63 @@ fn a_staff_zone_blocks_check_in_until_the_passage_is_reopened() {
         world.step(&pool, &pool, tick, true);
         assert_eq!(world.persons().position(0), Some(start));
     }
+    assert_eq!(
+        check_in_status(&world, 40),
+        (true, Some("staffZone".into()))
+    );
+    let original_start = world.build().grid().cell(start).unwrap();
+    let mut marked_start = original_start;
+    marked_start.cost = COST_MARKED;
+    world
+        .build_mut()
+        .grid_mut()
+        .set(start, marked_start)
+        .unwrap();
+    assert_eq!(check_in_status(&world, 40).1.as_deref(), Some("staffZone"));
+    world
+        .build_mut()
+        .grid_mut()
+        .set(start, original_start)
+        .unwrap();
+
+    world
+        .set_walls(
+            CellRect {
+                floor: start.floor,
+                x0: start.x + 1,
+                y0: 24,
+                x1: start.x + 2,
+                y1: 40,
+            },
+            true,
+        )
+        .unwrap();
+    let entry_cell = world.build().grid().cell(entry).unwrap();
+    world
+        .build_mut()
+        .grid_mut()
+        .set(entry, entry_cell.with_staff_zone(true))
+        .unwrap();
+    world.rebuild_fields_now(&pool);
+    assert_eq!(check_in_status(&world, 40), (true, None));
+
+    world.build_mut().grid_mut().set(entry, entry_cell).unwrap();
+    for &(at, cell) in &strip {
+        world
+            .build_mut()
+            .grid_mut()
+            .set(at, cell.with_staff_zone(true))
+            .unwrap();
+    }
+    world.rebuild_fields_now(&pool);
+    assert_eq!(check_in_status(&world, 40).1.as_deref(), Some("staffZone"));
+
+    let (opening, cell) = strip[0];
+    world.build_mut().grid_mut().set(opening, cell).unwrap();
+    assert_eq!(check_in_status(&world, 40).1, None, "old field");
+    world.rebuild_fields_now(&pool);
+    assert!(world.wayfinding().fields().dir(check_in, start) < ARRIVED);
+    assert_eq!(check_in_status(&world, 40).1, None, "legal detour");
 
     for (at, cell) in strip {
         world.build_mut().grid_mut().set(at, cell).unwrap();
@@ -86,6 +167,7 @@ fn a_staff_zone_blocks_check_in_until_the_passage_is_reopened() {
     for tick in 40..140 {
         world.step(&pool, &pool, tick, true);
         if world.persons().position(0) == Some(entry) {
+            assert_eq!(check_in_status(&world, tick), (false, None));
             println!(
                 "staff-zone recovery: direction {old_direction}, cost {old_cost}, {} walking ticks",
                 tick - 39

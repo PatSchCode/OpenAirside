@@ -4,6 +4,10 @@ Noch keine veröffentlichte Version. Der Projektstand ist v0.0.0.
 
 ## Unveröffentlicht
 
+### Neu
+
+- Das Terminalpanel meldet auf Deutsch und Englisch, wenn der Zugang durch eine Personalzone den Weg zu einer Station blockiert (3.3, FR-043).
+
 ### Korrekturen
 
 - Auf unmarkierten Wegen zum Terminalschalter können Passagiere einen kurzen Seitenweg nehmen. Vorhandene Bodenmarkierungen helfen ihnen, schneller am selben Eingang anzukommen (3.3).
