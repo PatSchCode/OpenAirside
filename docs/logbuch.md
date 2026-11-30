@@ -17,12 +17,23 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-Phase 3 läuft. 3.2 BLOCKIERT, Personen VORLÄUFIG, Blocker #002 aktiv. Begrenzte Folgediagnose: lokaler Canvaspfad scheitert vor Pixelinjektion am fehlenden Mesh-Zeichenpfad; reguläres WebGL2 grün. Empfehlung A: Software-WebGL2 für Linux-E2E und klarer Startfehler ohne WebGL2, eigene Freigabe nötig. Kein CI-/Renderer-Umbau oder neuer CI-Lauf. Produktkopf `b0dcd4d` bleibt Linux-rot, PR #53 Entwurf, kein Merge. Diagnosenachweise lokal sichern; 3.11 wartet.
+Phase 3 läuft. 3.2 IN ARBEIT, Personen VORLÄUFIG, Blocker #002 aktiv. ADR-055 verlangt WebGL2 beim Start und Software-WebGL2 für Linux-E2E. Linux-Abnahme in PR #53 offen; 3.11 wartet.
 
 ---
 
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
+
+### 2026-11-30 – [SESSIONENDE] – Linux-WebGL2 lokal nachgewiesen
+
+- **Umfang:** Rund 13 Minuten bis zum lokalen Nachweis. WebGL2-Bindung beim Start, lokalisierte Fehlermeldung und SwiftShader für Linux-E2E nach ADR-055. Tests warten auf die geladene Welt, halten den beobachteten Rückstau beim Prüfen der Verbesserung an und behalten beide Pixelmasken bei. Der zunächst verwendete Chromium-Schalter für die Gegenprobe ließ WebGL2 aktiv; die Gegenprobe verweigert jetzt gezielt den WebGL2-Kontext.
+- **Nachweise:** Frischer Linux-Checkout mit Node 26.11.1, Rust 1.98.1 und Electron 44.9.3. Build, Typprüfung, Lint, Typ-/Schema-Generierung und Grafikkontrolle grün. 537 TypeScript-Tests, 82,22 % Lines gesamt. Alle fünf Entwicklungs-E2Es unter Xvfb bestanden; beide Lektionen melden ANGLE/SwiftShader, die gemischte und wiederverwendete Pixelmaske stimmen, der fehlende WebGL2-Kontext zeigt die deutsche Startmeldung. Kein Paket-, Hardwaretreiber- oder Linux-Leistungsnachweis.
+- **Nächster Schritt und Commit:** Regulärer Commit nach Hooks und Push auf den bestehenden Entwurfs-PR #53 zur GitHub-Abnahme. 3.2 in Arbeit, Personen vorläufig, Blocker #002 und Abhängigkeit von 3.11 offen bis zum Abschlussnachweis. Modellklasse und Kontextgröße unbestimmbar. Bestehende unabhängige Entwurfsprüfung verwendet, keine weitere Delegation.
+
+### 2026-11-30 – [SESSIONSTART] – Linux-WebGL2 für 3.2
+
+- **Stand-Prüfung:** `14b9e76`, Branch `docs/3-2-nachbesserungsentwurf`, sauber und origin-identisch; `origin/main` auf `15bf6d9`. PR #53 ist der einzige offene PR und steht auf Entwurf. Der frühere Finalisierungsbranch ist Vorfahr des PR-Kopfs. Kein lokaler Linux-Lauf aus der vorigen Sitzung verfügbar.
+- **Auftrag:** Projektinhaber gibt Option A der Linux-Entscheidungsvorlage frei. Vorausgehender Zwischenstandsmerge durch den Linux-Pflichtcheck abgewiesen. Unabhängige Bewertung zur unveränderten Option A liegt in der Diagnose vor. Modellklasse und Kontextgröße des laufenden Codex aus Laufzeitkontext unbestimmbar.
 
 ### 2026-11-06 18:17 – [SESSIONENDE] – Canvas-Ursache lokal isoliert, kurze Entscheidungsvorlage
 

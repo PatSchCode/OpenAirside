@@ -198,9 +198,22 @@ export class Playfield {
 
   /** Creates the playfield in `parent`. */
   static async create(parent: HTMLElement): Promise<Playfield> {
+    // The world meshes require GLSL ES 3.0. Bind the actual canvas to WebGL2
+    // before Pixi can fall back to WebGL1, WebGPU or Canvas.
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("webgl2", {
+      alpha: false,
+      antialias: false,
+      stencil: true,
+    });
+    if (context === null) throw new Error("WebGL2 context unavailable");
+
     const app = new Application();
     await app.init({
-      preference: "webgl",
+      canvas,
+      context,
+      preference: ["webgl"],
+      failIfMajorPerformanceCaveat: false,
       resizeTo: parent,
       antialias: false,
       background: 0x111317,

@@ -15,7 +15,6 @@ Die 30 jüngsten ADRs stehen hier; [vollständige Übersicht](archiv/decisions-u
 
 | ADR | Datum | Status | Klassifikation | Themen | Kategorie | Kurztitel |
 |---|---|---|---|---|---|---|
-| 025 | 2026-10-18 | Aktiv | REAKTIV | STACK, SCHNITTSTELLE, DEPLOYMENT | Externe Abhängigkeiten, Build/Deploy | Bibliotheken für den Datenpaket-Lader und die Schema-Erzeugung |
 | 026 | 2026-10-18 | Aktiv | REAKTIV | SCHNITTSTELLE, SECURITY | API-Verträge | Pakete in S-6 über ihre Manifest-ID |
 | 027 | 2026-10-19 | Aktiv | OPERATIV | STACK, SCHNITTSTELLE | Externe Abhängigkeiten | Format, Kompression und Prüfsumme des Spielstands |
 | 028 | 2026-10-19 | Aktiv | REAKTIV | SCHNITTSTELLE | API-Verträge | Vorschaubilder der Spielstand-Liste über `saves.preview` |
@@ -45,10 +44,11 @@ Die 30 jüngsten ADRs stehen hier; [vollständige Übersicht](archiv/decisions-u
 | 052 | 2026-11-05 | Aktiv | OPERATIV | SECURITY, SCHNITTSTELLE | Sicherheit, Schnittstellenvalidierung | S-8-Antworten sicher zuordnen und Sprachgrenzen prüfen |
 | 053 | 2026-11-05 | Aktiv | OPERATIV | SECURITY, SCHNITTSTELLE | Sicherheit, Schnittstellenvalidierung | S-8-Portübergabe ausdrücklich validieren |
 | 054 | 2026-11-06 | Aktiv | REAKTIV | DATENMODELL, SCHNITTSTELLE, SECURITY, PERFORMANCE | Datenmodell, API-Verträge, Ladevalidierung, Architektur | Räumlichen Terminalfluss und nachweisbare Lektion nachbessern |
+| 055 | 2026-11-30 | Aktiv | REAKTIV | DEPLOYMENT | Startverhalten, Linux-E2E | WebGL2 beim Start verlangen und unter Linux per Software prüfen |
 
 ### Reaktiv-Quote
 
-- **Aktueller Wert:** 4 / 10 über ADR-045 bis ADR-054 (ADR-045, ADR-047, ADR-051, ADR-054), 40 % – **über dem Schwellenwert**; gesamt 21 / 54. Neue [Reflexion vor Code zu ADR-054](research/3.2-ursachenanalyse.md), zusätzlich gelten die begrenzte ADR-051-Reflexion und Handler-Integrationsmaßnahme aus ADR-052 weiter.
+- **Aktueller Wert:** 4 / 10 über ADR-046 bis ADR-055 (ADR-047, ADR-051, ADR-054, ADR-055), 40 % – **über dem Schwellenwert**; gesamt 22 / 55. Neue [Reflexion vor Code zu ADR-054](research/3.2-ursachenanalyse.md), zusätzlich gelten die begrenzte ADR-051-Reflexion und Handler-Integrationsmaßnahme aus ADR-052 weiter.
 - **Schwellenwert (in `project-context.md` festgelegt):** maximal 20 % über die letzten 10 ADRs
 - **Bei Überschreitung:** Regel-009 anwenden: bekanntes Muster mit bestehender Reflexion verknüpfen; bei neuem Muster sofort STOPP und Reflexion. Die Quote zählt die festgehaltenen Klassifikationen; keine stille Umklassifikation älterer ADRs.
 
@@ -151,6 +151,7 @@ Seit 2026-10-13 liegt jeder ADR als eigene Datei in `docs/decisions/` (ADR-001: 
 - [ADR-050: Dev-Templates gezielt übernehmen](decisions/ADR-050.md)
 - [ADR-051: Passagierzustände validieren und FIFO ableiten](decisions/ADR-051.md)
 - [ADR-052: S-8-Antworten sicher zuordnen und Sprachgrenzen prüfen](decisions/ADR-052.md)
+- [ADR-055: WebGL2 beim Start verlangen und unter Linux per Software prüfen](decisions/ADR-055.md)
 
 ---
 

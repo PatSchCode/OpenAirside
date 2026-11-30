@@ -24,7 +24,9 @@ Für alle anderen Fälle gilt die Dreifach-Regel aus CLAUDE.md Abschnitt 10.
 <!-- ANCHOR:aktive-blocker -->
 ## Aktive Blocker
 
-### Blocker #002: Abschluss 3.2 durch Passagierfluss-Befunde gesperrt
+### Blocker #002: Linux-Abnahme für den Abschluss 3.2 offen
+
+- **Stand 2026-11-30:** Linux-CI bestätigt Canvas und die Mesh-Ausnahme. [ADR-055](decisions/ADR-055.md) gibt Software-WebGL2 für Linux-E2E und eine sichtbare Startmeldung ohne WebGL2 frei. Lokal fünf Linux-E2Es inklusive SwiftShader-Pixel- und Startfehlernachweis grün. GitHub-Abnahme in PR #53 offen.
 
 - **Erkannt:** 2026-11-05, Prüfstand `18176a6`, kein Dreifach-Reparaturversuch.
 - **Befund:** hoher Stationswechsel-Fehler A1 und mittlere Befunde A2–A6 aus dem [Abschlussabgleich](research/3.2-abschlussabgleich.md). Erste COMPLETE-Ankunft noch am Gate; Null-Wartestatistik trotz 58 Wartender dynamisch belegt. Unabhängige Astra-Prüfung bestätigt die Abschlusssperre.

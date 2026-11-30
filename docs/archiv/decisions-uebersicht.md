@@ -1,7 +1,7 @@
 # Vollständige ADR-Übersicht
 
 Quelle: docs/decisions.md Teil A; angelegt am 2026-11-05 in Q.10 (ADR-050).
-Enthält ADR-001 bis ADR-054. Einzelentscheidungen bleiben unter docs/decisions/.
+Enthält ADR-001 bis ADR-055. Einzelentscheidungen bleiben unter docs/decisions/.
 Bei jeder neuen Entscheidung diese vollständige Übersicht mitpflegen.
 
 | ADR | Datum | Status | Klassifikation | Themen | Kategorie | Kurztitel |
@@ -60,3 +60,4 @@ Bei jeder neuen Entscheidung diese vollständige Übersicht mitpflegen.
 | 052 | 2026-11-05 | Aktiv | OPERATIV | SECURITY, SCHNITTSTELLE | Sicherheit, Schnittstellenvalidierung | S-8-Antworten sicher zuordnen und Sprachgrenzen prüfen |
 | 053 | 2026-11-05 | Aktiv | OPERATIV | SECURITY, SCHNITTSTELLE | Sicherheit, Schnittstellenvalidierung | S-8-Portübergabe ausdrücklich validieren |
 | 054 | 2026-11-06 | Aktiv | REAKTIV | DATENMODELL, SCHNITTSTELLE, SECURITY, PERFORMANCE | Datenmodell, API-Verträge, Ladevalidierung, Architektur | Räumlichen Terminalfluss und nachweisbare Lektion nachbessern |
+| 055 | 2026-11-30 | Aktiv | REAKTIV | DEPLOYMENT | Startverhalten, Linux-E2E | WebGL2 beim Start verlangen und unter Linux per Software prüfen |

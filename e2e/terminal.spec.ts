@@ -2,6 +2,7 @@ import { mkdtempSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { _electron as electron, expect, test } from "@playwright/test";
+import { linuxLaunchArgs } from "./linux-launch-args.js";
 
 const packaged = process.env.OPENAIRSIDE_E2E_EXECUTABLE;
 for (const language of ["de", "en"]) {
@@ -11,7 +12,7 @@ for (const language of ["de", "en"]) {
       ...(packaged === undefined ? {} : { executablePath: packaged }),
       args: [
         ...(packaged === undefined ? ["."] : []),
-        ...(process.platform === "linux" ? ["--no-sandbox"] : []),
+        ...linuxLaunchArgs,
         `--user-data-dir=${mkdtempSync(path.join(os.tmpdir(), "openairside-e2e-lesson-"))}`,
       ],
     });
@@ -22,7 +23,15 @@ for (const language of ["de", "en"]) {
         if (!pageErrors.has(error.message)) console.log("terminal page error", error.stack);
         pageErrors.add(error.message);
       });
-      await expect(window.locator("#root")).toHaveAttribute("data-ready", "true");
+      const root = window.locator("#root");
+      await expect(root).toHaveAttribute("data-ready", "true");
+      // The core's first welcome reloads the locale and can replace an open form.
+      await expect(root).toHaveAttribute("data-base-pack", "loaded", { timeout: 20_000 });
+      await expect(root).toHaveAttribute("data-world-complete", "true", { timeout: 20_000 });
+      const graphics = window.locator("#hud");
+      await expect(graphics).toContainText(
+        process.platform === "linux" ? /WebGL2 [^\n]*SwiftShader/i : /WebGL2 /,
+      );
       // Change language using the real settings form; no console or private game API.
       await window.locator("#settings-button").click();
       await window.locator('#settings select[name="language"]').selectOption(language);
@@ -49,9 +58,9 @@ for (const language of ["de", "en"]) {
       await expect(pause).toBeEnabled();
       await pause.click();
       await expect(resume).toBeEnabled();
-      await terminal
-        .getByRole("button", { name: de ? "Zeitraffer (3×)" : "Fast forward (3×)", exact: true })
-        .click();
+      // Observe the backlog at normal speed, then freeze it while testing the
+      // rejected and accepted clicks. Software rendering can delay click actionability.
+      await resume.click();
       const upgrade = terminal.getByRole("button", {
         name: de ? "Kontrolle schneller bedienen" : "Speed up security service",
         exact: true,
@@ -60,6 +69,9 @@ for (const language of ["de", "en"]) {
       await expect(terminal).toContainText(
         de ? "mindestens acht Personen" : "at least eight people",
       );
+      await pause.click();
+      await expect(resume).toBeEnabled();
+      await expect(upgrade).toBeEnabled();
       // Inject failures at the existing port boundary; there is no product test API.
       await window.evaluate(() => {
         const original = Reflect.get(MessagePort.prototype, "postMessage") as (
@@ -156,6 +168,9 @@ for (const language of ["de", "en"]) {
       await upgrade.click();
       await expect(upgrade).toBeDisabled();
       await expect(terminal).toContainText(de ? "Änderung bestätigt" : "Change confirmed");
+      await terminal
+        .getByRole("button", { name: de ? "Zeitraffer (3×)" : "Fast forward (3×)", exact: true })
+        .click();
       await expect
         .poll(async () =>
           Number(await window.locator("#root").getAttribute("data-injected-terminal-answers")),

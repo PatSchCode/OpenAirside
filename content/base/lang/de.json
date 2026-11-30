@@ -5,6 +5,7 @@
       "id": "de",
       "name": "Deutsch",
       "texts": {
+        "ui.startup.webgl2": "OpenAirside benötigt WebGL 2. Die Spielfeldgrafik konnte nicht gestartet werden. Prüfe die Grafikunterstützung deines Systems.",
         "notice.invalidState": "Die Terminalwelt enthält einen ungültigen Zustand ({check}).",
         "command.rejected.areaTooLarge": "Die Fläche ist zu groß (höchstens {max} × {max} Zellen).",
         "command.rejected.blocked": "{object} kann dort nicht gebaut werden: Die Fläche ist schon belegt.",

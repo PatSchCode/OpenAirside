@@ -5,6 +5,7 @@
       "id": "en",
       "name": "English",
       "texts": {
+        "ui.startup.webgl2": "OpenAirside requires WebGL 2. The playfield could not start. Check your system’s graphics support.",
         "notice.invalidState": "The terminal world contains an invalid state ({check}).",
         "command.rejected.areaTooLarge": "The area is too large (at most {max} × {max} cells).",
         "command.rejected.blocked": "{object} cannot be built there: the area is already occupied.",

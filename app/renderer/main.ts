@@ -61,7 +61,37 @@ async function start(): Promise<void> {
   if (root === null || !(form instanceof HTMLFormElement) || !(input instanceof HTMLInputElement)) {
     return;
   }
-  const playfield = await Playfield.create(root);
+  const api = window.openairside;
+  let playfield: Playfield;
+  try {
+    playfield = await Playfield.create(root);
+  } catch (error) {
+    const alert = document.createElement("p");
+    alert.id = "startup-error";
+    alert.setAttribute("role", "alert");
+    const showError = (language: string): void => {
+      document.documentElement.lang = language;
+      alert.textContent = new Localizer(language).t("ui.startup.webgl2");
+    };
+    showError(navigator.language.startsWith("de") ? "de" : FALLBACK_LANGUAGE);
+    root.replaceChildren(alert);
+    document.getElementById("debug")?.setAttribute("hidden", "");
+    settingsButton?.setAttribute("hidden", "");
+    for (const port of ports.splice(0)) port.close();
+    portArrived = (port) => {
+      port.close();
+    };
+    void api?.settings.get().then(
+      (settings) => {
+        showError(settings.language);
+      },
+      () => undefined,
+    );
+    void api?.logs
+      .write("error", `Playfield initialization failed: ${describeError(error)}`)
+      .catch(() => undefined);
+    return;
+  }
   // Read by the smoke test: the atlas pages load under the CSP (step 2.10).
   root.dataset.atlas = playfield.hasAtlas ? "loaded" : "missing";
   const perf = new PerfMeter();
@@ -280,7 +310,6 @@ async function start(): Promise<void> {
   };
   portArrived = connect;
   for (const port of ports.splice(0)) connect(port);
-  const api = window.openairside;
   // FR-006: English until the settings are read; texts of the packs once the core answers.
   const i18n = new Localizer(FALLBACK_LANGUAGE, undefined, undefined, (key) => {
     void api?.logs.write("debug", `missing text ${key}`).catch(() => undefined);
