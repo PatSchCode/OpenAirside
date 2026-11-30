@@ -17,12 +17,24 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-Phase 3 läuft. 3.2 IN ARBEIT, Personen VORLÄUFIG, Blocker #002 aktiv. ADR-055 verlangt WebGL2 beim Start und Software-WebGL2 für Linux-E2E. Linux-Abnahme in PR #53 offen; 3.11 wartet.
+Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 folgt. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für den Electron-Download liegt zur separaten Entscheidung vor.
 
 ---
 
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
+
+### 2026-11-30 – [SESSIONENDE] – Abschluss 3.2 und Einführung des Test-zuerst-Ablaufs
+
+- **Umfang:** Abschlussstand nach PR #53 abgeglichen. C5-Nachprüfung, Main-CI 18/18 und Main-Security belegt. 3.2 und Blocker #002 abgeschlossen, Passagier-Minimalfluss im geprüften Umfang belastbar. 3.11 folgt. FR-007 verweist auf den tatsächlichen DE/EN-Test.
+- **Lokale Nachweise:** Post-hoc-Rot-Grün unter Xvfb: Rollensuche nach der Startmeldung auf `14b9e76` rot, derselbe Test auf `3e0987c` grün. Vitest-Watch wartet nach sechs bestandenen Tests auf Änderungen. Gesamtlauf 537 Tests und 82,22 % Zeilenabdeckung, beide Rust-Passagierintegrationstests und Formatprüfung grün. Produkt-Startanleitung unverändert. Kein eigener neuer Architekturabgleich oder neue Delegation.
+- **Nächste Arbeit und Commit:** Test-zuerst-Regel, Watch-Befehl und QoL-Abnahmen in 3.3, 3.6, 5.1, 5.2 und 5.6 gemeinsam als Nachlauf zu 3.2 committen und zur Prüfung vorlegen. Die Electron-Vorbereitung liegt in Q.10 zur CI-Freigabe vor. Modellklasse und Kontextgröße unbestimmbar.
+
+### 2026-11-30 – [SESSIONSTART] – Abschlussabgleich 3.2, TDD und Bedienkomfort
+
+- **Stand-Prüfung:** `3e0987c`, neuer Branch `docs/3-2-tdd-qol`, anfangs sauber, `origin/main` identisch. PR #53 gemergt, keine weiteren offenen PRs einschließlich Entwürfen. Main-CI 46425871394 und Security 46425871509 grün.
+- **Auftrag:** Abschluss 3.2 abgleichen, Test-zuerst-Regel und lokalen Watch-Befehl aufnehmen, Rot-Grün-Pilot ausführen und QoL-Kriterien in den bestehenden Schritten hinterlegen. Laufzeitmodell und Kontextgröße unbestimmbar.
+- **Testsignal Pilot:** Derselbe Electron-Test verweigert WebGL2 auf `14b9e76` und `3e0987c`. Rot muss an der fehlenden sichtbaren Startmeldung auftreten; Grün verlangt die Meldung, ausbleibende Bereitschaft und kein Spielfeld-Canvas. Der Vergleich prüft den Softwarepfad unter Linux.
 
 ### 2026-11-30 – [SESSIONENDE] – Linux-WebGL2 lokal nachgewiesen
 

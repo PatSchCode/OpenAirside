@@ -227,6 +227,16 @@ geklärte Ursache ist kein Nachweis; nichtdeterministische Tests werden geklärt
 Schutzmechanismen werden zusätzlich durch absichtlich erzeugte Fehlerfälle
 bis zur tatsächlichen Ablehnung, Meldung oder Wiederherstellung geprüft.
 
+Bei reproduzierbaren Fehlern und neuem prüfbarem Verhalten zuerst den
+kleinsten geeigneten Test am Ausgangsstand ausführen. Ein vorhandener roter
+Test genügt, wenn er genau das erwartete Fehlverhalten belegt. Danach
+implementieren, denselben Test grün ausführen und die betroffenen Prüfungen
+wiederholen. Im PR Ausgangscommit, Testbefehl, erwarteten Fehler und grüne
+Wiederholung festhalten. Ist ein Rotlauf technisch unmöglich, im PR die
+konkrete Ursache und den ausgeführten Ersatznachweis dokumentieren. Ein
+Download-, Start- oder Fixturefehler zählt nur dann als Rot, wenn genau
+dieses Verhalten Teil des Testsignals ist.
+
 Ein Fahrplan-Schritt wird erst als `[ERLEDIGT]` markiert, wenn – soweit
 anwendbar – alle folgenden Nachweise vorliegen:
 
