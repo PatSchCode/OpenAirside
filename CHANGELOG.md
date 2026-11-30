@@ -6,6 +6,8 @@ Noch keine veröffentlichte Version. Der Projektstand ist v0.0.0.
 
 ### Korrekturen
 
+- Auf unmarkierten Wegen zum Terminalschalter können Passagiere einen kurzen Seitenweg nehmen. Vorhandene Bodenmarkierungen helfen ihnen, schneller am selben Eingang anzukommen (3.3).
+
 - Das Spielfeld verlangt beim Start WebGL2 und zeigt bei fehlender Unterstützung eine lokalisierte Fehlermeldung (3.2, ADR-055).
 
 - Sichtbare erste Terminallektion in Deutsch/Englisch: Start, Pause/Fortsetzen, reale Rückstaudiagnose, bestätigte schnellere Kontrolle und Abschluss bei vollständigen 40/40-Reisen. Fertige Passagiere verschwinden lokal nachgewiesen aus der Darstellung; gespeicherter Bestand bleibt erhalten (3.2 C3, ADR-054 und ADR-055; Linux-E2E mit SwiftShader bestanden).

@@ -23,7 +23,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::build::Build;
 use crate::build::access::AccessProfile;
-use crate::build::grid::{FLOORS, GROUND_INDEX, floor_index};
+use crate::build::grid::{COST_NORMAL, FLOORS, GROUND_INDEX, floor_index};
 use crate::build::target::{TerminalStation, TerminalStationKind};
 use crate::geometry::{CellPos, MapSize};
 use crate::hash::StateHasher;
@@ -589,6 +589,55 @@ fn add_counts(mut a: [u32; FLOORS], b: [u32; FLOORS]) -> [u32; FLOORS] {
     a
 }
 
+/// Try a side step only if the next guide rejoins the direct route.
+/// Limit attempts to cells where x + y is divisible by four. A cardinal
+/// side step changes that sum by one, so it cannot start another detour.
+fn approach_heading(p: &Person, fields: &FieldSet, build: &Build) -> u8 {
+    let pos = p.pos();
+    let direct = fields.dir(p.target, pos);
+    if direct >= UP || !(pos.x + pos.y).is_multiple_of(4) {
+        return direct;
+    }
+
+    let grid = build.grid();
+    let Some(here) = grid.cell(pos) else {
+        return direct;
+    };
+    let Some(join) = fields.step_target(p.target, pos, direct) else {
+        return direct;
+    };
+    let Some(next) = grid.cell(join) else {
+        return direct;
+    };
+    if here.cost != COST_NORMAL
+        || next.cost != COST_NORMAL
+        || here.zone != next.zone
+        || !station::can_step(build, pos, join)
+    {
+        return direct;
+    }
+
+    [0, 2, 4, 6]
+        .into_iter()
+        .filter(|&heading| heading != direct)
+        .find(|&heading| {
+            let Some(side) = fields.step_target(p.target, pos, heading) else {
+                return false;
+            };
+            if !grid
+                .cell(side)
+                .is_some_and(|cell| cell.zone == here.zone && cell.cost == COST_NORMAL)
+                || !station::can_step(build, pos, side)
+            {
+                return false;
+            }
+            let rejoin = fields.dir(p.target, side);
+            fields.step_target(p.target, side, rejoin) == Some(join)
+                && station::can_step(build, side, join)
+        })
+        .unwrap_or(direct)
+}
+
 /// Next state of one person.
 fn step_person(mut p: Person, fields: &FieldSet, targets: usize, build: &Build) -> Person {
     // Completion is terminal. In particular an old walking heading must
@@ -602,7 +651,7 @@ fn step_person(mut p: Person, fields: &FieldSet, targets: usize, build: &Build) 
     // At a cell centre an adopted field may offer a new route around a
     // build. Never rotate an unfinished edge (its physical position is retained).
     if p.group != 0 && p.progress == 0.0 {
-        p.heading = fields.dir(p.target, p.pos());
+        p.heading = approach_heading(&p, fields, build);
     }
     if p.heading > DOWN {
         // Standing: arrived at the target or without a way to it.

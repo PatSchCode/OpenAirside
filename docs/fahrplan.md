@@ -8,12 +8,12 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-- **Stand vom:** 2026-11-30 (Erkundung 3.11 abgeschlossen, 3.3 mit Rotnachweis begonnen)
+- **Stand vom:** 2026-11-30 (begrenzte Suche im Passagierweg nach 3.3 geprüft)
 - **Laufende Phase:** Phase 3 – Vertikaler Schnitt „Kleiner Flughafen“; Phase 2 abgeschlossen am 2026-10-19 (ADR-036, archiviert in [`docs/archiv/fahrplan-phase-2.md`](archiv/fahrplan-phase-2.md))
 - **Phasentyp:** UMSETZUNG (mit Entwurfs- und Erkundungsschritten 3.7, 3.8, 3.11, 3.12, 3.13, Phasentyp-Kontext ERKUNDUNG)
 - **Zuletzt abgeschlossen:** 3.11 `[ERLEDIGT]`. [Messung und Empfehlung](../spikes/3.11-suche-feinwege/README.md) sind mit PR #55 in `main`.
-- **Aktiver Schritt:** 3.3 `[IN ARBEIT]`. Der erste FR-018-Test belegt die fehlende Zeitersparnis bei Bodenmarkierungen.
-- **Nächster Schritt:** Begrenzte Suche aus 3.11 in den Passagierweg integrieren und den FR-018-Test aktivieren. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
+- **Aktiver Schritt:** 3.3 `[IN ARBEIT]`. Der Check-in-Test ist mit begrenzter Suche grün (40 Takte mit Markierung, 55 ohne).
+- **Nächster Schritt:** Wegdiagnose für die erste konkrete Sperrursache angehen. Feinwege, platzierbare Hinweise und Strom-Overlays folgen in 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
 - **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 4 / 10 über ADR-046 bis ADR-055; neue Ursachenreflexion zu ADR-054 vor Code durchgeführt.
 
 <!-- ANCHOR:phasen-typen -->
@@ -292,7 +292,7 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 
 #### 3.3: Passagierführung und erklärbare Wegprobleme
 
-- **Status:** `[IN ARBEIT]` – erster Rotnachweis für FR-018 auf `d6fd8a8` (40 Takte mit und ohne Bodenmarkierung).
+- **Status:** `[IN ARBEIT]` – FR-018 für vorhandene Bodenmarkierungen und Suche beim Stationsantritt geprüft. Platzierung, Feinwege und Diagnose bleiben in Arbeit.
 - **Phasentyp-Kontext:** UMSETZUNG
 - **Abhängigkeiten:** 3.11
 - **Freigabepflichtig:** nein, sofern 3.11 ohne Architekturänderung endet
@@ -302,7 +302,9 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 - **Anforderungen (ab Klasse M):** FR-017, FR-018, FR-043, FR-057, FR-058
 - **Zu tun:** Schilder und Bodenmarkierungen als Kostenfaktoren der Wegweiser; Suchen ohne Schilder nach 3.11; Ursache der Unerreichbarkeit (Zonenregel, eingeschlossen, fehlende Station; nach ADR-037 zusätzlich Personalzone, kein Gehweg oder keine Querung, nur über Bahn in Betrieb) für den Spieler.
 - **Akzeptanzkriterien:** `core/tests/signage.rs` (mit Beschilderung messbar kürzere Wegzeit), `core/tests/path_diagnostics.rs` und `core/tests/bottlenecks.rs` (Engpass-Diagnose mit Ursache, FR-058) grün; Overlays für Dichte, Herkunft und Ziel (FR-057); Benchmark Wegweiser unverändert in seinen Grenzen.
-- **Testsignal (FR-018):** Derselbe Passagier erreicht denselben Check-in-Eintritt. Rot bei gleicher oder längerer Gehzeit mit Markierung, Grün bei kürzerer. Bedienzeit zählt nicht. Gezielter Rotlauf: `cargo test -p openairside-core --locked --test signage -- --ignored`. Die gezielte Ausführung bleibt bis zur Implementierung möglich. Danach `ignore` entfernen und in der regulären Suite prüfen.
+- **Testsignal (FR-018):** Derselbe Passagier erreicht denselben Check-in-Eintritt. Grün erfordert eine kürzere Gehzeit und weniger betretene Zellen mit Markierung. Der dokumentierte Rotlauf auf `797899a` ergab 40/40 Takte. Der reguläre Test `cargo test -p openairside-core --locked --test signage` ergibt 40/55. Bedienzeit zählt nicht.
+- **Begrenzte Suche:** Nur am Zellzentrum beim Stationsantritt und im selben Bereich. An Zellen mit durch vier teilbarer Koordinatensumme ist ein seitlicher Schritt möglich, wenn sein Wegweiser unmittelbar wieder zum direkten Weg führt. Beide Schritte werden auch gegen das aktuelle Raster geprüft. Eine markierte oder gemiedene Zelle lässt den direkten Weg gelten. Stationen und Spielstandformat verwenden die bestehenden Daten.
+- **Lokale Messung:** Kleines Terminal mit 10.000 Passagieren, zwei Threads, 450 ausgewertete Takte je Variante im Release-Build. p99 mit Markierungen 0,481 ms, ohne 0,581 ms. Der unveränderte FR-017-Referenzbenchmark auf demselben Linux-Host erreicht 3,691 ms p99 und 2.899 ms medianen Feldaufbau. Der kleine Vergleich misst die neue Suche, der Referenzbenchmark prüft die bestehende Baseline.
 - **Bedienabnahme (FR-057/058):** Station oder Ort, Wartezeit und Ursache am Engpass anzeigen. Farbe durch Text oder Symbol ergänzen. Dieselbe Engstelle vor und nach dem Umbau aus vergleichbaren Szenariozuständen im selben Bild darstellen. Der Test prüft Ursache und messbare Verbesserung.
 - **Betroffene Module:** Wegfindung & Passagierführung, Personen, Spielfeld, Oberfläche
 - **Reifegrad-Wirkung:** Modul Wegfindung & Passagierführung → `[BELASTBAR]`

@@ -17,12 +17,24 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 mit PR #55 abgeschlossen. 3.3 in Arbeit, Rotnachweis für den markierten Weg zum Check-in erbracht. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für den Electron-Download liegt zur separaten Entscheidung vor.
+Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 mit PR #55 abgeschlossen. 3.3 in Arbeit, begrenzte Suche beim Stationsantritt nach Rot-Grün-Nachweis integriert. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für den Electron-Download liegt zur separaten Entscheidung vor.
 
 ---
 
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
+
+### 2026-11-30 – [SESSIONENDE] – Begrenzte Orientierung für FR-018 geprüft
+
+- **Ergebnis:** Im bestehenden Stationsantritt ist auf unmarkiertem Boden ein legaler Seitenweg möglich, der sofort zur nächsten Zelle des direkten Weges zurückführt. Markierung lässt die direkte Route gelten. Keine neuen Felder im Spielstand oder öffentlichen Verträge. 3.3 bleibt für platzierbare Hinweise, Feinwege und Diagnose in Arbeit.
+- **Rot und Grün:** `797899a` liefert 40/40 Takte. Der regulär aktive Test liefert 40/55 und belegt zusätzliche betretene Zellen. Die Blockaderegression prüft die erneuerte Route einschließlich eines möglichen legalen Seitenwegs. Lokal 303 Rust-Tests und alle fünf Electron-E2Es bestanden, einschließlich beider Sprachen und unveränderter Pixelmasken. Der bestehende manuelle Lasttest blieb beim regulären Rust-Lauf ignoriert.
+- **Messung:** Kleine Release-Fixture mit 10.000 Passagieren, zwei Threads, 450 Takte je Variante: 0,481 ms p99 markiert und 0,581 ms p99 unmarkiert. Separater unveränderter FR-017-Benchmark auf Linux: 2.899 ms Feldaufbau, 3,691 ms p99, beide Grenzwerte bestanden. Kein neuer Quick-Start-Schritt oder Referenzhardwarelauf.
+- **Nächster Schritt:** Rotnachweis für die erste konkrete Ursache eines gesperrten Passagierwegs. Implementierungsstand nach Hooks auf den bestehenden PR #56 pushen und dort die Pflichtchecks prüfen. Modell und Kontextgröße unbestimmbar, keine Delegation.
+
+### 2026-11-30 – [SESSIONSTART] – Begrenzte Orientierung im Passagierweg
+
+- **Stand-Prüfung:** `797899a`, sauber und origin-identisch auf `test/3-3-beschilderung`; `origin/main` auf `d6fd8a8`. PR #56 ist offen als Entwurf, CI und Security auf seinem Kopf grün. Modellklasse und Kontextgröße unbestimmbar.
+- **Testsignal:** Vorhandener FR-018-Rotlauf belegt 40 Takte für beide Varianten. Der markierte Weg soll direkt bleiben, der unmarkierte einen legalen Seitenweg tatsächlich gehen und später denselben Eintritt erreichen. Kein neuer Spielstandzustand. Bestehende Blockade-, Stations- und Rundlaufprüfungen bleiben maßgeblich.
 
 ### 2026-11-30 – [SESSIONENDE] – 3.11 abgeschlossen und ersten Rotnachweis für 3.3 geführt
 
