@@ -1,6 +1,7 @@
 //! ADR-054, step 3.2: persisted station phases and derived FIFO/occupancy.
 //! Only the persons module owns these records; Build remains read-only.
 use super::*;
+use crate::build::access::Rules;
 use std::collections::{HashSet, VecDeque};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -106,27 +107,10 @@ pub(super) fn can_step(build: &Build, a: CellPos, b: CellPos) -> bool {
         if dx > 1 || dy > 1 {
             return false;
         }
-        // Same corner rule as FieldSet, but against today's grid, not its old snapshot.
         if dx != 0
             && dy != 0
-            && ![
-                CellPos {
-                    x: a.x,
-                    y: b.y,
-                    floor: a.floor,
-                },
-                CellPos {
-                    x: b.x,
-                    y: a.y,
-                    floor: a.floor,
-                },
-            ]
-            .into_iter()
-            .all(|at| {
-                build
-                    .grid()
-                    .cell(at)
-                    .is_some_and(|c| rules.walkable(c.flags))
+            && !rules.diagonal_open([CellPos { x: b.x, ..a }, CellPos { y: b.y, ..a }], |at| {
+                build.grid().cell(at).map(|cell| cell.flags)
             })
         {
             return false;
@@ -134,8 +118,7 @@ pub(super) fn can_step(build: &Build, a: CellPos, b: CellPos) -> bool {
     } else if dx != 0
         || dy != 0
         || a.floor.abs_diff(b.floor) != 1
-        || from.flags & crate::build::grid::STAIRS == 0
-        || to.flags & crate::build::grid::STAIRS == 0
+        || !Rules::stairs_open(from.flags, to.flags)
     {
         return false;
     }

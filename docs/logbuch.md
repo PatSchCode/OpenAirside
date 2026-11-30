@@ -17,12 +17,25 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 mit PR #55 abgeschlossen. 3.3 in Arbeit, begrenzte Suche beim Stationsantritt nach Rot-Grün-Nachweis integriert. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für den Electron-Download liegt zur separaten Entscheidung vor.
+Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 mit PR #55 abgeschlossen. 3.3 in Arbeit, begrenzte Suche beim Stationsantritt nach Rot-Grün-Nachweis integriert. Wegweiser und Bewegung teilen die Schrittregeln. Der blockierte Check-in ist als Verhaltenstest für die kommende Meldung über Personalzonen abgesichert. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für den Electron-Download liegt zur separaten Entscheidung vor.
 
 ---
 
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
+
+### 2026-11-30 14:56 – [SESSIONENDE] – Schrittregeln für 3.3 zusammengeführt
+
+- **Dauer und Ergebnis:** Rund zehn Minuten seit dem ersten Ausgangstest. `build/access.rs` enthält die gemeinsamen Regeln für Diagonalen und Treppen neben den bestehenden Zugangsregeln. Der Feldaufbau liest weiterhin seine vorbereiteten Nachbarindizes, die Bewegung die aktuellen Rasterzellen.
+- **Verhaltensnachweis:** Die Personalzone hält denselben Passagier beim alten Wegweiser an. Das neue Feld liefert `UNREACHABLE`. Nach Freigabe erreicht er denselben Check-in. Ausgangsstand und Refactor liefern Richtung 1, Wegkosten 38 und 55 Gehtakte. Die Beschilderungs-Fixture bleibt bei 40/55. Der Test vergleicht bestehendes Verhalten.
+- **Lastnachweis:** FR-017 mit Standardeinstellungen und zwei Übernahmen bestanden (3.055 ms Feldaufbau, 2,971 ms p99). Der Ausgangsstand lag bei 2.915 ms und 4,664 ms p99 auf zwei vCPU. Mit je einem Simulations- und Hintergrundthread bestanden beide Varianten (3.027 → 2.835 ms Feldaufbau, 1,183 → 1,096 ms p99); bei dieser Belegung lag keine Übernahme im Messfenster.
+- **Offen und nächster Schritt:** In FR-043 die Personalzone als tatsächliche Sperrursache ermitteln und in der Oberfläche benennen. Feinwege, platzierbare Hinweise und Overlays bleiben in 3.3. Quick Start ist vom internen Umbau nicht betroffen. Die Prüfung auf fällige Termine aus dem Ablaufdaten-Register ergab keinen neuen Eintrag.
+- **Bilanz:** Routine-Umsetzung, keine Delegation. Laufzeitmodell und Kontextgröße unbestimmbar. Commit mit Fahrplan-Referenz nach lokalen Hooks, GitHub-Prüfung am Pull Request.
+
+### 2026-11-30 14:47 – [SESSIONSTART] – Schrittregeln für 3.3 zusammenführen
+
+- **Stand-Prüfung:** Sauber auf `b8d3b77`, neuer Branch `refactor/3-3-schrittregeln` von `origin/main`. PR #56 gemergt, keine offenen PRs einschließlich Entwürfen. Modellklasse und Kontextgröße unbestimmbar.
+- **Testsignal:** Verhaltensvergleich auf Ausgangsstand und Refactor. Bei einer Personalzone über die ganze Breite des einzigen Durchgangs hält der Passagier zuerst trotz des alten Wegweisers. Das aktualisierte Feld meldet den Eintritt als unerreichbar. Nach Aufhebung erreicht derselbe Passagier den ursprünglichen Check-in. Rot bei Durchqueren, einem vorzeitig gemeldeten Fortschritt oder fehlender Erholung. Die Anzeige einer konkreten Ursache folgt in FR-043.
 
 ### 2026-11-30 – [SESSIONENDE] – Begrenzte Orientierung für FR-018 geprüft
 
