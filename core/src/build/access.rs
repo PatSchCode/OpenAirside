@@ -9,7 +9,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::grid::{AreaKind, KIND_MASK, KIND_SHIFT, STAFF_ZONE, WALL, Zone};
+use super::grid::{AreaKind, KIND_MASK, KIND_SHIFT, STAFF_ZONE, STAIRS, WALL, Zone};
 
 /// A group of persons with the same access to the cells of the world.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -116,6 +116,30 @@ impl Rules {
     #[must_use]
     pub fn walkable(self, flags: u8) -> bool {
         flags & WALL == 0 && (self.kinds >> ((flags & KIND_MASK) >> KIND_SHIFT)) & 1 != 0
+    }
+
+    /// A diagonal needs both orthogonal neighbours to be walkable. Only
+    /// the endpoints are subject to directional access rules.
+    pub(crate) fn diagonal_open<T>(
+        self,
+        corners: [T; 2],
+        mut flags_at: impl FnMut(T) -> Option<u8>,
+    ) -> bool {
+        corners
+            .into_iter()
+            .all(|corner| flags_at(corner).is_some_and(|flags| self.walkable(flags)))
+    }
+
+    /// Whether this cell can have a vertical neighbour.
+    #[inline]
+    pub(crate) fn has_stairs(flags: u8) -> bool {
+        flags & STAIRS != 0
+    }
+
+    /// A vertical step needs stairs at both endpoints.
+    #[inline]
+    pub(crate) fn stairs_open(from_flags: u8, to_flags: u8) -> bool {
+        Self::has_stairs(from_flags & to_flags)
     }
 
     /// `true` if a person with these rules may step from the cell with

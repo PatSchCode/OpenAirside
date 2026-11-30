@@ -14,7 +14,7 @@
 use rayon::prelude::*;
 
 use crate::build::access::Rules;
-use crate::build::grid::{BLOCK, BLOCK_CELLS, FLOORS, GridSnapshot, STAIRS, floor_index};
+use crate::build::grid::{BLOCK, BLOCK_CELLS, FLOORS, GridSnapshot, floor_index};
 use crate::build::target::Target;
 use crate::geometry::CellPos;
 
@@ -205,9 +205,8 @@ impl Topology {
         if dx == 0 || dy == 0 {
             return true;
         }
-        [dir_index(dx, 0), dir_index(0, dy)].into_iter().all(|k| {
-            self.neighbour(c, k)
-                .is_some_and(|n| self.walkable(n, rules))
+        rules.diagonal_open([dir_index(dx, 0), dir_index(0, dy)], |k| {
+            self.neighbour(c, k).map(|n| self.flags[n as usize])
         })
     }
 
@@ -218,20 +217,15 @@ impl Topology {
         } else {
             self.down[slot]
         };
-        (other != NONE).then(|| other * BLOCK_CELLS as u32 + c % BLOCK_CELLS as u32)
+        let n = (other != NONE).then(|| other * BLOCK_CELLS as u32 + c % BLOCK_CELLS as u32)?;
+        Rules::stairs_open(self.flags[c as usize], self.flags[n as usize]).then_some(n)
     }
 
     /// Cell reached by the step `direction` from `p` and its cost, if the
     /// step is allowed (walls, corners, access rules, stairs).
     fn step(&self, p: u32, direction: u8, rules: Rules) -> Option<(u32, u32)> {
         let n = match direction {
-            UP | DOWN => {
-                let n = self.vertical(p, direction)?;
-                if self.flags[p as usize] & STAIRS == 0 || self.flags[n as usize] & STAIRS == 0 {
-                    return None;
-                }
-                n
-            }
+            UP | DOWN => self.vertical(p, direction)?,
             0..=7 => {
                 let j = usize::from(direction);
                 if !self.diagonal_open(p, j, rules) {
@@ -315,7 +309,7 @@ fn dijkstra(topo: &Topology, seeds: &[u32], rules: Rules, dir: &mut [u8], dist: 
             // All eight neighbours once; the corner rule reads the
             // orthogonal ones from this array instead of looking them up again.
             let around: [Option<u32>; 8] = std::array::from_fn(|j| topo.neighbour(c, j));
-            let open = |k: usize| around[k].is_some_and(|n| topo.walkable(n, rules));
+            let flags_at = |k: usize| around[k].map(|n| topo.flags[n as usize]);
             for (j, &(dx, dy)) in DIRS.iter().enumerate() {
                 let Some(p) = around[j] else {
                     continue;
@@ -323,23 +317,18 @@ fn dijkstra(topo: &Topology, seeds: &[u32], rules: Rules, dir: &mut [u8], dist: 
                 let diagonal = dx != 0 && dy != 0;
                 let base = if diagonal { 14 } else { 10 };
                 let step = (base * u32::from(topo.cost[p as usize]) / 10).max(1);
-                // The corner rule: a diagonal step needs both orthogonal
-                // neighbours of `c` to be walkable.
-                let corner_open =
-                    || !diagonal || (open(dir_index(dx, 0)) && open(dir_index(0, dy)));
+                let corner_open = || {
+                    !diagonal || rules.diagonal_open([dir_index(dx, 0), dir_index(0, dy)], flags_at)
+                };
                 relax(p, step, ((j + 4) % 8) as u8, &corner_open);
             }
-            if topo.flags[c as usize] & STAIRS != 0 {
+            if Rules::has_stairs(topo.flags[c as usize]) {
                 // From the floor above the step leads down to c, from the
                 // floor below it leads up.
-                if let Some(p) = topo.vertical(c, UP)
-                    && topo.flags[p as usize] & STAIRS != 0
-                {
+                if let Some(p) = topo.vertical(c, UP) {
                     relax(p, STAIR_COST, DOWN, &|| true);
                 }
-                if let Some(p) = topo.vertical(c, DOWN)
-                    && topo.flags[p as usize] & STAIRS != 0
-                {
+                if let Some(p) = topo.vertical(c, DOWN) {
                     relax(p, STAIR_COST, UP, &|| true);
                 }
             }
@@ -562,7 +551,7 @@ mod tests {
     use super::*;
     use crate::build::access::AccessProfile;
     use crate::build::grid::{
-        AreaKind, COST_AVOID, COST_MARKED, COST_NORMAL, Cell, Grid, WALL, Zone,
+        AreaKind, COST_AVOID, COST_MARKED, COST_NORMAL, Cell, Grid, STAIRS, WALL, Zone,
     };
     use crate::geometry::MapSize;
     use crate::hash::StateHasher;
