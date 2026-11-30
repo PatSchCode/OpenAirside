@@ -8,11 +8,12 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-- **Stand vom:** 2026-11-30 (3.2 nach PR #53 abgenommen)
+- **Stand vom:** 2026-11-30 (Messung zu Suche und Feinwegen in 3.11 liegt vor)
 - **Laufende Phase:** Phase 3 – Vertikaler Schnitt „Kleiner Flughafen“; Phase 2 abgeschlossen am 2026-10-19 (ADR-036, archiviert in [`docs/archiv/fahrplan-phase-2.md`](archiv/fahrplan-phase-2.md))
 - **Phasentyp:** UMSETZUNG (mit Entwurfs- und Erkundungsschritten 3.7, 3.8, 3.11, 3.12, 3.13, Phasentyp-Kontext ERKUNDUNG)
 - **Zuletzt abgeschlossen:** 3.2 `[ERLEDIGT]`. Der Passagier-Minimalfluss und die erste Terminallektion sind abgenommen. Blocker #002 ist gelöst.
-- **Nächster Schritt:** 3.11 (Erkundung Suchen ohne Schilder und Feinwege). Die Grafik-Abnahme 3.1b-N1 bleibt offen.
+- **Aktiver Schritt:** 3.11 `[IN ARBEIT]`, [Messung und Empfehlung](../spikes/3.11-suche-feinwege/README.md) liegen vor.
+- **Nächster Schritt:** 3.11 nach Abschluss von PR #54 prüfen und integrieren. Danach 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
 - **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 4 / 10 über ADR-046 bis ADR-055; neue Ursachenreflexion zu ADR-054 vor Code durchgeführt.
 
 <!-- ANCHOR:phasen-typen -->
@@ -273,7 +274,7 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 
 #### 3.11: Erkundung Suchen ohne Schilder und Feinwege
 
-- **Status:** OFFEN
+- **Status:** `[IN ARBEIT]` – lokale Messung 2026-11-30 abgeschlossen. Integration baut auf dem Abschlussabgleich in PR #54 auf.
 - **Phasentyp-Kontext:** ERKUNDUNG
 - **Schritt-Art (nur ERKUNDUNG):** Spike mit Messung
 - **Zeitbox (nur ERKUNDUNG):** maximal eine Session
@@ -282,11 +283,12 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 - **Empfohlene Klasse:** Entscheidung – kann die Grundannahme aus ADR-004 berühren (Aufwand nach Zahl der Ziele, nicht der Personen).
 - **Eingangskriterien:** Passagierablauf aus 3.2
 - **Anforderungen (ab Klasse M):** FR-017, FR-018
-- **Zu tun:** Modell für „Suchen ohne Schilder“ und für Feinwege zum Einzelziel (Sitzplatz, Schalter; aus 1.2); `MAX_TARGETS = 255` (`core/src/target.rs`) und Speicher je Ziel gegen ein realistisch bestücktes kleines Terminal (Check-in, Toiletten, Gates, Läden, Arbeitsplätze des Personals nach ADR-037) prüfen.
+- **Zu tun:** Modell für „Suchen ohne Schilder“ und für Feinwege zum Einzelziel (Sitzplatz, Schalter; aus 1.2); `MAX_TARGETS = 255` (`core/src/build/target.rs`) und Speicher je Ziel gegen ein realistisch bestücktes kleines Terminal (Check-in, Toiletten, Gates, Läden, Arbeitsplätze des Personals nach ADR-037) prüfen.
 - **Akzeptanzkriterien:** Wir wissen, wie Suchen und Feinwege funktionieren und was sie bei 10.000 Personen kosten; Ergebnis als ADR oder begründet ohne Änderung.
 - **Betroffene Module:** Wegfindung & Passagierführung, Personen
 - **Reifegrad-Wirkung:** Wegfindung & Passagierführung: offene Fragen geschlossen
-- **Artefakte:** Messnotiz, ggf. ADR
+- **Artefakte:** [Messnotiz und reproduzierbare Probe](../spikes/3.11-suche-feinwege/README.md).
+- **Ergebnis:** Begrenzte Suche und geteilte lokale Feinwege bewahren die bestehenden Wegweiser. 52 Gruppenziele benötigen 8,73 MiB Richtungsdaten im kleinen Terminal. Beim bestehenden 10.000-Personen-Benchmark bleibt der Takt bei 1,417 ms p99. 3.3 muss die Such- und Feinweglogik integriert prüfen. ADR-004/010 bleiben gültig.
 
 #### 3.3: Passagierführung und erklärbare Wegprobleme
 

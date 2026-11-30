@@ -105,7 +105,7 @@ Sprache und Einstellungen: Die Oberfläche gibt es auf Deutsch und Englisch, bei
 
 → Vollständiger Fahrplan: [`docs/fahrplan.md`](docs/fahrplan.md)
 
-3.2 ist mit PR #53 abgeschlossen. Die erste Terminallektion und der Passagier-Minimalfluss sind abgenommen. Der Linux-Rauchtest bestätigt WebGL2 mit SwiftShader und die Startmeldung bei fehlendem WebGL2. Als Nächstes folgt 3.11, die Erkundung von Suche ohne Schilder und Feinwegen. [Nachweise](docs/research/3.2-nachbesserung-nachweise.md)
+3.2 ist mit PR #53 abgeschlossen. Die erste Terminallektion und der Passagier-Minimalfluss sind abgenommen. Der Linux-Rauchtest bestätigt WebGL2 mit SwiftShader und die Startmeldung bei fehlendem WebGL2. Für 3.11 liegen die [Messwerte zu Suche ohne Schilder und Feinwegen](spikes/3.11-suche-feinwege/README.md) vor. [Nachweise](docs/research/3.2-nachbesserung-nachweise.md)
 
 ## Mitwirken
 
