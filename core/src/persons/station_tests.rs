@@ -354,7 +354,16 @@ fn an_approacher_at_a_cell_centre_uses_the_new_route_after_a_build() {
         world.build().targets().len(),
         world.build(),
     );
-    assert_eq!(moved.heading, fresh);
+    let guide = fields.main();
+    let direct = guide.step_target(p.target, p.pos(), fresh).unwrap();
+    let chosen = guide.step_target(p.target, p.pos(), moved.heading).unwrap();
+    assert_ne!(chosen, at);
+    assert!(station::can_step(world.build(), p.pos(), chosen));
+    if chosen != direct {
+        let rejoin = guide.dir(p.target, chosen);
+        assert_eq!(guide.step_target(p.target, chosen, rejoin), Some(direct));
+        assert!(station::can_step(world.build(), chosen, direct));
+    }
     assert!(moved.progress > 0.0);
 }
 

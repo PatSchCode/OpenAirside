@@ -8,12 +8,12 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-- **Stand vom:** 2026-11-30 (Messung zu Suche und Feinwegen in 3.11 liegt vor)
+- **Stand vom:** 2026-11-30 (begrenzte Suche im Passagierweg nach 3.3 geprüft)
 - **Laufende Phase:** Phase 3 – Vertikaler Schnitt „Kleiner Flughafen“; Phase 2 abgeschlossen am 2026-10-19 (ADR-036, archiviert in [`docs/archiv/fahrplan-phase-2.md`](archiv/fahrplan-phase-2.md))
 - **Phasentyp:** UMSETZUNG (mit Entwurfs- und Erkundungsschritten 3.7, 3.8, 3.11, 3.12, 3.13, Phasentyp-Kontext ERKUNDUNG)
-- **Zuletzt abgeschlossen:** 3.2 `[ERLEDIGT]`. Der Passagier-Minimalfluss und die erste Terminallektion sind abgenommen. Blocker #002 ist gelöst.
-- **Aktiver Schritt:** 3.11 `[IN ARBEIT]`, [Messung und Empfehlung](../spikes/3.11-suche-feinwege/README.md) liegen vor.
-- **Nächster Schritt:** 3.11 nach Abschluss von PR #54 prüfen und integrieren. Danach 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
+- **Zuletzt abgeschlossen:** 3.11 `[ERLEDIGT]`. [Messung und Empfehlung](../spikes/3.11-suche-feinwege/README.md) sind mit PR #55 in `main`.
+- **Aktiver Schritt:** 3.3 `[IN ARBEIT]`. Der Check-in-Test ist mit begrenzter Suche grün (40 Takte mit Markierung, 55 ohne).
+- **Nächster Schritt:** Wegdiagnose für die erste konkrete Sperrursache angehen. Feinwege, platzierbare Hinweise und Strom-Overlays folgen in 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
 - **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 4 / 10 über ADR-046 bis ADR-055; neue Ursachenreflexion zu ADR-054 vor Code durchgeführt.
 
 <!-- ANCHOR:phasen-typen -->
@@ -274,7 +274,7 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 
 #### 3.11: Erkundung Suchen ohne Schilder und Feinwege
 
-- **Status:** `[IN ARBEIT]` – lokale Messung 2026-11-30 abgeschlossen. Integration baut auf dem Abschlussabgleich in PR #54 auf.
+- **Status:** `[ERLEDIGT]` am 2026-11-30. Release-Probe, FR-017-Benchmark und Hooks lokal grün. [CI](https://github.com/PatSchCode/OpenAirside/actions/runs/46433127284) und [Security](https://github.com/PatSchCode/OpenAirside/actions/runs/46433127207) grün. PR #55 als `d6fd8a8` gemergt.
 - **Phasentyp-Kontext:** ERKUNDUNG
 - **Schritt-Art (nur ERKUNDUNG):** Spike mit Messung
 - **Zeitbox (nur ERKUNDUNG):** maximal eine Session
@@ -292,16 +292,19 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 
 #### 3.3: Passagierführung und erklärbare Wegprobleme
 
-- **Status:** OFFEN
+- **Status:** `[IN ARBEIT]` – FR-018 für vorhandene Bodenmarkierungen und Suche beim Stationsantritt geprüft. Platzierung, Feinwege und Diagnose bleiben in Arbeit.
 - **Phasentyp-Kontext:** UMSETZUNG
 - **Abhängigkeiten:** 3.11
 - **Freigabepflichtig:** nein, sofern 3.11 ohne Architekturänderung endet
 - **Empfohlene Klasse:** Routine – Umsetzung nach dem Ergebnis von 3.11.
 - **Eingangskriterien:** 3.11 entschieden
-- **Referenzen (Regel-004):** Passagierführung, Beschilderung, Wegprobleme und Overlays aus Inventar und Modernisierung vor Umsetzung festlegen
+- **Referenzen (Regel-004):** PAX-07 und MOD-14 für Orientierung und Hinweise, ZON-02/03 für Zugangsprobleme sowie ZON-09 und MOD-15 für Diagnose und Strom-Overlays. Digitale Gate-Wechselhinweise und Sensor-Ausstattung folgen dem jeweiligen fachlichen Umfang im Fahrplan.
 - **Anforderungen (ab Klasse M):** FR-017, FR-018, FR-043, FR-057, FR-058
 - **Zu tun:** Schilder und Bodenmarkierungen als Kostenfaktoren der Wegweiser; Suchen ohne Schilder nach 3.11; Ursache der Unerreichbarkeit (Zonenregel, eingeschlossen, fehlende Station; nach ADR-037 zusätzlich Personalzone, kein Gehweg oder keine Querung, nur über Bahn in Betrieb) für den Spieler.
 - **Akzeptanzkriterien:** `core/tests/signage.rs` (mit Beschilderung messbar kürzere Wegzeit), `core/tests/path_diagnostics.rs` und `core/tests/bottlenecks.rs` (Engpass-Diagnose mit Ursache, FR-058) grün; Overlays für Dichte, Herkunft und Ziel (FR-057); Benchmark Wegweiser unverändert in seinen Grenzen.
+- **Testsignal (FR-018):** Derselbe Passagier erreicht denselben Check-in-Eintritt. Grün erfordert eine kürzere Gehzeit und weniger betretene Zellen mit Markierung. Der dokumentierte Rotlauf auf `797899a` ergab 40/40 Takte. Der reguläre Test `cargo test -p openairside-core --locked --test signage` ergibt 40/55. Bedienzeit zählt nicht.
+- **Begrenzte Suche:** Nur am Zellzentrum beim Stationsantritt und im selben Bereich. An Zellen mit durch vier teilbarer Koordinatensumme ist ein seitlicher Schritt möglich, wenn sein Wegweiser unmittelbar wieder zum direkten Weg führt. Beide Schritte werden auch gegen das aktuelle Raster geprüft. Eine markierte oder gemiedene Zelle lässt den direkten Weg gelten. Stationen und Spielstandformat verwenden die bestehenden Daten.
+- **Lokale Messung:** Kleines Terminal mit 10.000 Passagieren, zwei Threads, 450 ausgewertete Takte je Variante im Release-Build. p99 mit Markierungen 0,481 ms, ohne 0,581 ms. Der unveränderte FR-017-Referenzbenchmark auf demselben Linux-Host erreicht 3,691 ms p99 und 2.899 ms medianen Feldaufbau. Der kleine Vergleich misst die neue Suche, der Referenzbenchmark prüft die bestehende Baseline.
 - **Bedienabnahme (FR-057/058):** Station oder Ort, Wartezeit und Ursache am Engpass anzeigen. Farbe durch Text oder Symbol ergänzen. Dieselbe Engstelle vor und nach dem Umbau aus vergleichbaren Szenariozuständen im selben Bild darstellen. Der Test prüft Ursache und messbare Verbesserung.
 - **Betroffene Module:** Wegfindung & Passagierführung, Personen, Spielfeld, Oberfläche
 - **Reifegrad-Wirkung:** Modul Wegfindung & Passagierführung → `[BELASTBAR]`
