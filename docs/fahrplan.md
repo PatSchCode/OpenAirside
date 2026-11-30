@@ -8,11 +8,11 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-- **Stand vom:** 2026-11-30 (Linux-WebGL2-Korrektur nach ADR-055 umgesetzt)
+- **Stand vom:** 2026-11-30 (3.2 nach PR #53 abgenommen)
 - **Laufende Phase:** Phase 3 – Vertikaler Schnitt „Kleiner Flughafen“; Phase 2 abgeschlossen am 2026-10-19 (ADR-036, archiviert in [`docs/archiv/fahrplan-phase-2.md`](archiv/fahrplan-phase-2.md))
 - **Phasentyp:** UMSETZUNG (mit Entwurfs- und Erkundungsschritten 3.7, 3.8, 3.11, 3.12, 3.13, Phasentyp-Kontext ERKUNDUNG)
-- **Aktiver Schritt:** 3.2 `[IN ARBEIT]`, [Blocker #002](blockers.md) offen bis zur Linux-Abnahme. ADR-054 und Linux-Startkorrektur nach ADR-055 umgesetzt.
-- **Nächster Schritt:** [ADR-055](decisions/ADR-055.md) auf GitHub mit Software-WebGL2, unveränderter Pixelmaske und Gegenprobe ohne WebGL2 abnehmen. 3.11 wartet; Grafik-Abnahme 3.1b-N1 offen.
+- **Zuletzt abgeschlossen:** 3.2 `[ERLEDIGT]`. Der Passagier-Minimalfluss und die erste Terminallektion sind abgenommen. Blocker #002 ist gelöst.
+- **Nächster Schritt:** 3.11 (Erkundung Suchen ohne Schilder und Feinwege). Die Grafik-Abnahme 3.1b-N1 bleibt offen.
 - **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 4 / 10 über ADR-046 bis ADR-055; neue Ursachenreflexion zu ADR-054 vor Code durchgeführt.
 
 <!-- ANCHOR:phasen-typen -->
@@ -253,10 +253,10 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 
 #### 3.2: Kleines Terminal im laufenden Betrieb erweitern (erste Lektion)
 
-- **Status:** `[IN ARBEIT]` – Option A für Linux gemäß [ADR-055](decisions/ADR-055.md) am 2026-11-30 freigegeben. [Blocker #002](blockers.md) bleibt bis zur Abnahme aktiv. Historisch am 2026-11-06: Linux-Pixelabnahme nach drei gezielten Ansätzen rot (`b0dcd4d`); Stopp, keine Erledigung/Beförderung und kein Merge. Historische A1–A6 aus dem [Abschlussabgleich](research/3.2-abschlussabgleich.md) nachgebessert; neue Plattform-Nachweislücke bleibt.
+- **Status:** `[ERLEDIGT]` am 2026-11-30 im freigegebenen Umfang nach ADR-054/055. PR #53 auf `3e0987c` gemergt. [Main-CI](https://github.com/PatSchCode/OpenAirside/actions/runs/46425871394) und [Main-Security](https://github.com/PatSchCode/OpenAirside/actions/runs/46425871509) grün. [Blocker #002](blockers.md) gelöst.
 - **Nachbesserung:** [Paket A vom 2026-11-06](research/3.2-nachbesserungsentwurf.md) ausdrücklich freigegeben, [ADR-054](decisions/ADR-054.md). [Ursachen/Prävention](research/3.2-ursachenanalyse.md) vor Code geprüft. C1–C5 mit ihren Testsignalen und Pflichtfällen gelten vollständig; Format 6/Protokoll 3, räumliche Phasen, Bedienzeit und sichtbare Lektion. Keine neue Schritt-ID oder Geduld-/Feinweg-Erweiterung.
 - **Begrenzte Diagnose 2026-11-06:** Canvaspfad lokal rot mit Renderer-Ausnahme bereits vor Pixelinjektion; derselbe WebGL-Nutzerweg grün. Testsignal vor Lauf erfasst; keine Linux-Hardware-/Leistungsabnahme daraus. [Befund und unabhängig bewertete Optionen](research/3.2-linux-canvas-diagnose.md); diese Diagnosesitzung nahm keine Produktkorrektur vor. Die Entscheidung und Umsetzung folgten in ADR-055.
-- **Zwischenstand/Nachweismatrix:** [C1–C5-Nachweise](research/3.2-nachbesserung-nachweise.md): Format 6/Port 3, räumlicher Fluss/FIFO/Bedienzeit, lokale 302 Rust-/537 TS-Tests, vier Electron-E2Es, Kausalvergleich/Last und frischer macOS-`npm start` grün. C5-1 aktuelle Diagonalecken/Treppen in `9c34292` korrigiert/nachgeprüft, C5-2 Matrix synchronisiert. Die frühere Linux-Pixelgegenprobe scheiterte im Canvas-Pfad; drei Ansätze und Artefakte stehen im Blocker. ADR-055 prüft den Software-WebGL2-Pfad. PR #53 bleibt Entwurf.
+- **Abschlussnachweise:** [C1–C5](research/3.2-nachbesserung-nachweise.md), 302 lokale Rust- und 537 TypeScript-Tests, Personen 95,23 % und Stationslogik 96,76 % Zeilenabdeckung, frischer Einstieg, Last- und Kausalvergleich, unabhängiger C5-Abgleich mit nachgeprüfter Kantenkorrektur. Linux bestätigt fünf Electron-Tests, SwiftShader, beide Pixelmasken und die Startmeldung bei fehlendem WebGL2.
 - **Phasentyp-Kontext:** UMSETZUNG
 - **Abhängigkeiten:** 3.1
 - **Freigabepflichtig:** ja, Vorlage vor dem Code nach Maßnahme (13) (`docs/research/3.2-vorlage.md`); neue Mechaniken berühren S-1, S-2 und S-7 (Overlays, Bauphasen)
@@ -267,7 +267,7 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 - **Zu tun:** Kleiner Bestandsflughafen auf Gelände als Szenario mit einem lösbaren Engpass (FR-067); kleines Terminal mit Check-in, Sicherheit, Gate, Boarding und Toiletten; Zonen und Räume in Grundform; Wartezeit-Overlay (FR-057); erste Lektion am Engpass (FR-007); Passagierablauf Abflug und Ankunft mit Stationsfolge im Modul Personen; Bedürfnisse/Geduld ausdrücklich nach 5.4 verschoben (ADR-051); Personalzonen (ZON-02, nur verlassen für Fluggäste), Zugangsprofile der Ziele, Personal und Sicherheitsbeamte (ohne Zonenregel) an Schalter, Kontrolle und Gate, landseitige Ziele ohne Weg über die Kontrolle (ADR-037); Gruppe und Zustand der Personen im Bild (S-1 Layout 2, ADR-038). Bauphasen und Umleitungen aus ADR-046 bleiben nur nach separater Priorisierung Kandidaten.
 - **Akzeptanzkriterien:** Nach freigegebener Vorlage A: `core/tests/pax_flow.rs` grün; eine Spielstunde im Szenario ohne dauerhaften Stillstand; FIFO, Kapazität, Durchsatz und Wartezeit sind aggregiert über S-7 sichtbar; Overlay benennt den Engpass. Geduld/Bedürfnisse sind durch ADR-051 ausdrücklich nach 5.4 verschoben; FR-016 bleibt offen. Bauphasen, Toiletten, Personal, detaillierte Stationstests und neue Grafiken liegen außerhalb der freigegebenen Minimalfluss-Abgrenzung und bleiben in ihren vorgesehenen Schritten.
 - **Betroffene Module:** Personen, Welt & Bau, Wegfindung & Passagierführung, Takt & Weltzustand, Spielfeld, Oberfläche
-- **Reifegrad-Wirkung:** Modul Personen → `[BELASTBAR]` im umgesetzten Umfang
+- **Reifegrad-Wirkung:** Passagier-Minimalfluss im C5-geprüften Umfang `[BELASTBAR]`. Das Modul Personen insgesamt bleibt `[VORLÄUFIG]`.
 - **Artefakte:** Kern-Code, Datenpaket-Inhalte, Tests
 - **Notizen:** Aus 3.1a (Landeplatz): Wird eine Zelle, auf der Personen stehen, durch Bauen unbegehbar (sperrendes Objekt, Wand), bleiben diese Personen mit der Richtung „unerreichbar“ stehen; das Verhalten (versetzen, weitergehen lassen) legt dieser Schritt mit den Personen fest. Zonen und Flächenart malen (ZON-01) sind keine Objekte von 3.1a und kommen hier mit dem Terminal.
 
@@ -300,6 +300,7 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 - **Anforderungen (ab Klasse M):** FR-017, FR-018, FR-043, FR-057, FR-058
 - **Zu tun:** Schilder und Bodenmarkierungen als Kostenfaktoren der Wegweiser; Suchen ohne Schilder nach 3.11; Ursache der Unerreichbarkeit (Zonenregel, eingeschlossen, fehlende Station; nach ADR-037 zusätzlich Personalzone, kein Gehweg oder keine Querung, nur über Bahn in Betrieb) für den Spieler.
 - **Akzeptanzkriterien:** `core/tests/signage.rs` (mit Beschilderung messbar kürzere Wegzeit), `core/tests/path_diagnostics.rs` und `core/tests/bottlenecks.rs` (Engpass-Diagnose mit Ursache, FR-058) grün; Overlays für Dichte, Herkunft und Ziel (FR-057); Benchmark Wegweiser unverändert in seinen Grenzen.
+- **Bedienabnahme (FR-057/058):** Station oder Ort, Wartezeit und Ursache am Engpass anzeigen. Farbe durch Text oder Symbol ergänzen. Dieselbe Engstelle vor und nach dem Umbau aus vergleichbaren Szenariozuständen im selben Bild darstellen. Der Test prüft Ursache und messbare Verbesserung.
 - **Betroffene Module:** Wegfindung & Passagierführung, Personen, Spielfeld, Oberfläche
 - **Reifegrad-Wirkung:** Modul Wegfindung & Passagierführung → `[BELASTBAR]`
 - **Artefakte:** Kern-Code, Overlays, Tests
@@ -384,7 +385,7 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 - **Betroffene Module:** Flugbetrieb, Wirtschaft & Management, Oberfläche, Inhalte & Mods, Brücke, Spielfeld
 - **Reifegrad-Wirkung:** Module Flugbetrieb und Oberfläche → `[BELASTBAR]` im umgesetzten Umfang
 - **Artefakte:** Kern-Code, Schemas, Flugplaner, Tests, ADR zu den Lackierungen, Grundgrafiken und Airline-Logos
-- **UI-Nachlese aus 3.2 (niedrig):** Terra-Sichtprüfung 2026-11-06 am frischen Lektionsabschluss: bestehende Diagnose links oben überdeckt eine Konsolenzeile teilweise. Debugpanel-Layout bei der Oberflächenarbeit prüfen; Lektionspanel vollständig lesbar. Keine Abschlusssperre für 3.2.
+- **UI-Nachlese aus 3.2 (niedrig):** Terra-Sichtprüfung 2026-11-06 am frischen Lektionsabschluss: bestehende Diagnose links oben überdeckt eine Konsolenzeile teilweise. Debugpanel-Layout bei der Oberflächenarbeit korrigieren. Abnahme am unterstützten kleinen Fenster: Diagnose und Konsole lesbar, logische Tab-Reihenfolge, sichtbarer Fokus und Aktivierung der betroffenen Schaltflächen ohne Maus.
 
 ### Phase 4: Härtung des vertikalen Schnitts – Typ: STABILISIERUNG
 
@@ -402,12 +403,12 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 
 | Schritt | Kurztitel | Anforderungen |
 |---|---|---|
-| 5.1 | Spielstart vollständig: Standort, Kartengröße, Sandbox, Einstellungen (`game.new` vollständig, ADR-032, L-3); lokalisierte Meldung bei `incompatible` statt Konsolenzeile (ADR-032, R-8); Flughafenname im Weltzustand und in den Spielstand-Metadaten (META-02, Feld leer seit 2.5); Spielmenü mit Speichern, Laden und Spielstand-Liste (ersetzt die einfache Liste aus 2.5); Einstellungs-Menü (ersetzt das minimale Panel aus 2.6) mit der Grafik-Einstellung „alle Einzelheiten in der Übersicht“ (ADR-038, Voreinstellung vereinfacht), dabei Obergrenze des Autosave-Intervalls (60 Minuten, Schätzung aus 2.6, ADR-031) überprüfen | FR-001, FR-002, FR-005, FR-067 |
-| 5.2 | Etagen, Zonen (international), Bauen vollständig mit Bauphasen, Störwirkung von Baustellen und freieren Raumformen | FR-010, FR-012, FR-053, FR-055, FR-056 |
+| 5.1 | Spielstart vollständig: Standort, Kartengröße, Sandbox, Einstellungen (`game.new` vollständig, ADR-032, L-3); lokalisierte Meldung bei `incompatible` statt Konsolenzeile (ADR-032, R-8); Flughafenname im Weltzustand und in den Spielstand-Metadaten (META-02, Feld leer seit 2.5); Spielmenü mit Speichern, Laden und Spielstand-Liste (ersetzt die einfache Liste aus 2.5); Einstellungs-Menü (ersetzt das minimale Panel aus 2.6) mit der Grafik-Einstellung „alle Einzelheiten in der Übersicht“ (ADR-038, Voreinstellung vereinfacht), dabei Obergrenze des Autosave-Intervalls (60 Minuten, Schätzung aus 2.6, ADR-031) überprüfen. Schnellspeichern, Pause/Fortsetzen und vorhandene Bauaktionen über S-6 konfigurierbar machen. Konflikte melden, Zurücksetzen anbieten und Kürzel in Textfeldern unterdrücken. Prüfung: Wirkung ohne Neustart, Speicherung und Standardbelegung bei älteren Einstellungen | FR-001, FR-002, FR-005, FR-067 |
+| 5.2 | Etagen, Zonen (international), Bauen vollständig mit Bauphasen, Störwirkung von Baustellen und freieren Raumformen. Rückgängig nur für noch unbegonnene Bauaufträge atomar im Kern prüfen. Wiederholen beauftragt denselben Bau nach aktueller Validierung. Verlauf pro Sitzung, bei Laden/Neustart leeren. Baukommando und Zustandsregeln vor Code per ADR freigeben. Abnahme umfasst gleichzeitigen Baubeginn, veränderte Baustelle und unbeteiligte Aufträge | FR-010, FR-012, FR-053, FR-055, FR-056 |
 | 5.3 | Landseite: Parken, ÖPNV, Kreuzungen mit wählbarer Vorfahrt | FR-013, FR-015 |
 | 5.4 | Terminal vollständig: Umsteiger und Umsteigebank, moderner Check-in, Kontrollspuren, Grenze, Läden, Info; Bedürfnisse/Geduld (ADR-051) | FR-016, FR-019 bis FR-024, FR-060 |
 | 5.5 | Airside, Gepäck mit dreistufiger Kontrolle, Flüge, Abfertigung vollständig, Startfreigabe, Beiladefracht, Slots in Verträgen | FR-025, FR-026, FR-027, FR-029, FR-030, FR-032, FR-048, FR-061 |
-| 5.6 | Personal, Wirtschaft, Forschung, Ziele, Bewertungen, Notfälle, Störungen und Tutorial; große Tabellen für Personal und Finanzen; Aufgabenfelder für wechselnde Einzelziele des Personals (Technik, Reinigung) mit Vermeiden doppelter Zuteilung (ADR-037) | FR-007, FR-008, FR-033 bis FR-039, FR-062, FR-068 |
+| 5.6 | Personal, Wirtschaft, Forschung, Ziele, Bewertungen, Notfälle, Störungen und Tutorial; große Tabellen für Personal und Finanzen; Aufgabenfelder für wechselnde Einzelziele des Personals (Technik, Reinigung) mit Vermeiden doppelter Zuteilung (ADR-037). FR-068 über die sichtbare Anwendung einer Flugplanvorlage auf eine Welle und die Sammelzuweisung von 50 Mitarbeitenden abnehmen. Vor Bestätigung Umfang, danach Ergebnis anzeigen | FR-007, FR-008, FR-033 bis FR-039, FR-062, FR-068 |
 | 5.7 | Flugzeugtypen und Airlines als Daten, vollständige im Inventar vorgesehene Klassen | FR-031 |
 | 5.8 | Benchmark mit Empfehlung, Leistungsbewusstsein (Empfehlung und Warnung nach bebauter, begehbarer Fläche und Zahl der Ziele, ADR-020); Messung auf schwacher integrierter Grafik (Auflage ADR-014) | FR-041, FR-042 |
 
@@ -447,6 +448,17 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 - **Akzeptanzkriterien:** Projektentscheidungen unverändert, alle übernommenen Regeln mit aktiver Quelle, Dokumentbudgets eingehalten, Prüfbericht mit Befunden und konkreten Landeplätzen; aktiver Hook und CI am Commit grün.
 - **Artefakte:** ADR-050, AGENTS.md, Dokumentarchive, `docs/research/q.10-methodik-abgleich.md`, `docs/dev-prod-unterschiede.md`.
 - **Nachweise:** aktiver Pre-Commit-Hook und unabhängige Abschlussprüfung grün; Unicode-Budgets, Archivverlustvergleich und 90 lokale Linkziele grün. CI 42039133732 und Security 42039133699 auf `179aaed` grün; 16 Checks bestanden, 7 dokumentationsbedingt übersprungen. Matrix-Jobs melden Erfolg mit übersprungenen Code-Schritten, keine neue Laufzeitabnahme. Warnungsbestand gegen `main` verglichen, kein Zuwachs.
+
+**TDD und Electron-Vorbereitung (2026-11-30):** Test-zuerst-Regel und
+lokaler Watch-Befehl sind Teil des Abschlussabgleichs 3.2. Separater
+CI-Entscheidungsvorschlag: Im vorhandenen Electron-Job nach `npm ci`
+einmal plattformübergreifend `npm exec --no -- install-electron` ausführen.
+Den Download in einem eigenen Schritt mit drei Minuten Zeitlimit ausweisen.
+Abnahme: ein frischer Runner installiert Electron vor Playwright, ein
+Downloadfehler wird im Vorbereitungsschritt gemeldet, die bestehenden
+Testlimits und Pflichtchecks gelten weiter. Empfehlung ist die Vorbereitung
+im bestehenden Job. Die Alternative ist der bisherige Download beim ersten
+Test mit gemeinsamem Zeitlimit. Änderung am Workflow wartet auf eigene Freigabe.
 
 #### Q.10-N1: Automatisierte Dokumentbudgets und PR-Metadatenprüfung vorlegen
 

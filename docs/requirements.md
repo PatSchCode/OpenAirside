@@ -24,7 +24,7 @@
 
 Abgleich 3.2 am 2026-11-05: FR-007/012/016/019/020/022/053/057/067 bleiben offen bzw. teilweise abgedeckt; keine Erledigung aus dem grünen Minimalfluss-Stundenlauf ableiten. [Nutzerwege, Umfang und sperrende Befunde](research/3.2-abschlussabgleich.md); Geduld/Bedürfnisse bleiben nach ADR-051 in 5.4.
 
-Nachbesserung A am 2026-11-06: räumlicher Fluss und sichtbare erste Lektion lokal nachgewiesen und unabhängig nachgeprüft; die Linux-Pixelabnahme bleibt nach drei Ansätzen rot. 3.2 BLOCKIERT ([Nachweise](research/3.2-nachbesserung-nachweise.md), Blocker #002), keine Erledigung der genannten Anforderungen.
+3.2 am 2026-11-30 im Umfang von ADR-054/055 abgeschlossen. Die erste Lektion und der räumliche Minimalfluss sind einschließlich Linux-E2E belegt. Die vollständigen Anforderungen bleiben gemäß Einzelstatus offen oder teilweise abgedeckt. [Abschlussnachweise](research/3.2-nachbesserung-nachweise.md)
 
 <!-- ANCHOR:beteiligte -->
 ## 2. Beteiligte
@@ -134,7 +134,7 @@ Spalte „Fahrplan-Schritt": Schritt-ID aus `docs/fahrplan.md`. Spalte „Test":
 | FR-004 | Spielstände: manuell, Schnellspeichern, Autosave mit Rotation, Vorschaubild | B | UC-014 | Muss | Laden ergibt identischen Zustand (Prüfsumme) | 2.5 | `core/tests/savegame_roundtrip.rs`, `e2e/smoke.spec.ts` | ERLEDIGT 2026-10-19 (Intervall und Zahl der Autosaves einstellbar seit 2.6) |
 | FR-005 | Einstellungen: Einheiten, Währung, Uhr, Passagieranteil, Steuerung | B | UC-001 | Muss | jede Einstellung wirkt ohne Neustart und bleibt gespeichert | 5.1 | `app/settings.test.ts` | OFFEN |
 | FR-006 | Oberfläche Deutsch und Englisch, weitere über Sprachpakete | B | UC-016 | Muss | Sprachwechsel ohne Neustart; Sprachpaket aus Ordner wird erkannt | 2.6 | `app/renderer/i18n.test.ts`, `core/tests/lang.rs`, `e2e/smoke.spec.ts` | ERLEDIGT 2026-10-19 (2.6) |
-| FR-007 | Lektionen am Engpass: jedes System wird beim ersten Gebrauch am Flughafen des Spielers erklärt | G | UC-013 | Muss | erste Lektion im Bestandsflughafen durchspielbar (3.2); jedes System hat eine Lektion mit eigenem Overlay; neuer Spieler betreibt danach einen kleinen Flughafen mit Gepäck ohne Nachlesen | 3.2, 5.6 | `e2e/lessons.spec.ts` | OFFEN (2026-10-29 neu gefasst, ADR-046) |
+| FR-007 | Lektionen am Engpass: jedes System wird beim ersten Gebrauch am Flughafen des Spielers erklärt | G | UC-013 | Muss | erste Lektion im Bestandsflughafen durchspielbar (3.2); jedes System hat eine Lektion mit eigenem Overlay; neuer Spieler betreibt danach einen kleinen Flughafen mit Gepäck ohne Nachlesen | 3.2, 5.6 | `e2e/terminal.spec.ts` (erste Lektion) | OFFEN (teilweise abgedeckt: DE/EN und echter Abschluss in 3.2 belegt, weitere Lektionen in 5.6) |
 | FR-008 | Erfolge mit Sperre bei Sandbox und Konsole | B | UC-008 | Soll | eigene Liste; Sandbox und Konsole sperren | 5.6 | `core/tests/achievements.rs` | OFFEN |
 | FR-009 | Konsole/Debug-Panel | B | UC-011 | Soll | Befehle wirken im Kern | 2.7 | `app/renderer/console.test.ts` | ERLEDIGT 2026-10-15 (2.7) |
 

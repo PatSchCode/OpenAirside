@@ -131,7 +131,17 @@ cargo bench -p openairside-core --bench flowfield   # Wegweiser-Benchmark: Neube
 npm run test:e2e                      # Linux ohne Desktop: xvfb-run -a npm run test:e2e
 ```
 
-**Erwartetes Ergebnis:** alles grün; der Rauchtest meldet `1 passed` (Fenster offen, Kern-Prozess meldet `ready` mit `openairside-core`). Coverage des Rust-Kerns optional lokal: `cargo install --locked cargo-llvm-cov@0.9.1`, dann `cargo llvm-cov --workspace` (Kern ≥ 85 %, gesamt ≥ 70 %).
+**Erwartetes Ergebnis:** alles grün; die Electron-Suite enthält unter anderem den Startnachweis für Fenster und Kern (`ready` mit `openairside-core`). Coverage des Rust-Kerns optional lokal: `cargo install --locked cargo-llvm-cov@0.9.1`, dann `cargo llvm-cov --workspace` (Kern ≥ 85 %, gesamt ≥ 70 %).
+
+### Gezielter Testzyklus
+
+`npm run test:watch -- app/renderer/terminal-panel.test.ts` führt die
+gewählte TypeScript-Testdatei aus und wiederholt sie bei Änderungen.
+`cargo test -p openairside-core --locked --test pax_flow` führt nur den
+Rust-Integrationstest für den Passagierfluss aus. Für einen einmaligen
+TypeScript-Lauf dient `npm exec --no -- vitest run app/renderer/terminal-panel.test.ts`.
+Für Rot und Grün denselben Testbefehl verwenden und den belegten Fehler
+in der PR-Beschreibung festhalten.
 
 ### Schritt 6: Startweg eines heruntergeladenen Pakets (Projektinhaber, je Plattform)
 
