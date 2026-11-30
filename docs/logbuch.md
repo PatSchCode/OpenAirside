@@ -17,12 +17,23 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 lokal gemessen, Integration baut auf PR #54 auf. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für den Electron-Download liegt zur separaten Entscheidung vor.
+Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 mit PR #55 abgeschlossen. 3.3 in Arbeit, Rotnachweis für den markierten Weg zum Check-in erbracht. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für den Electron-Download liegt zur separaten Entscheidung vor.
 
 ---
 
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
+
+### 2026-11-30 – [SESSIONENDE] – 3.11 abgeschlossen und ersten Rotnachweis für 3.3 geführt
+
+- **Stand:** PR #55 als `d6fd8a8` mit 18 grünen CI-Jobs und grünem Security-Lauf gemergt. 3.11 als abgeschlossen dokumentiert. 3.3 ist in Arbeit. Keine Produkt- oder Vertragsänderungen, Quick Start daher nicht betroffen.
+- **Nachweis:** `cargo test -p openairside-core --locked --offline --test signage -- --ignored` scheitert gezielt mit 40 Takten in beiden Varianten (Exit 101). Start und Check-in-Eintritt stimmen überein. Der neu hinzugefügte rote Abnahmetest ist bis zur Umsetzung nur gezielt aktiv. Beide bestehenden Passagierintegrationstests grün.
+- **Nächster Schritt und Commit:** Begrenzte Suche im Passagierweg nach 3.11 integrieren, Test aktivieren und Fahrtzeiten vergleichen. Abschlussabgleich und Test in einem Commit zur Prüfung vorlegen. Laufzeitmodell und Kontextgröße unbestimmbar, keine Delegation.
+
+### 2026-11-30 – [SESSIONSTART] – Abschluss 3.11 und Testbeginn 3.3
+
+- **Stand-Prüfung:** Sauber auf `d6fd8a8`, neuer Branch `test/3-3-beschilderung` von `origin/main`. PRs #54 und #55 gemergt, keine offenen PRs einschließlich Entwürfen. PR-CI und Security für #55 grün; Main-Läufe separat geprüft. Modellklasse und Kontextgröße unbestimmbar.
+- **Testsignal für FR-018:** Derselbe abfliegende Passagier erreicht im kleinen Terminal denselben Check-in-Eintritt. Einzelne Vergleichsgröße ist die Zahl der Simulationstakte bis zur ersten tatsächlichen Ankunft. Rot bei gleicher oder längerer Dauer mit Markierung, Grün bei kürzerer Dauer mit Markierung. Bedien- und Wartezeit sowie Engpassdiagnose bleiben außerhalb dieses Tests.
 
 ### 2026-11-30 – [SESSIONENDE] – Suche und Feinwege für 3.11 vermessen
 
