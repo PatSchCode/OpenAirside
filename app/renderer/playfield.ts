@@ -198,9 +198,22 @@ export class Playfield {
 
   /** Creates the playfield in `parent`. */
   static async create(parent: HTMLElement): Promise<Playfield> {
+    // The world meshes require GLSL ES 3.0. Bind the actual canvas to WebGL2
+    // before Pixi can fall back to WebGL1, WebGPU or Canvas.
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("webgl2", {
+      alpha: false,
+      antialias: false,
+      stencil: true,
+    });
+    if (context === null) throw new Error("WebGL2 context unavailable");
+
     const app = new Application();
     await app.init({
-      preference: "webgl",
+      canvas,
+      context,
+      preference: ["webgl"],
+      failIfMajorPerformanceCaveat: false,
       resizeTo: parent,
       antialias: false,
       background: 0x111317,
@@ -401,8 +414,11 @@ export class Playfield {
         particle.x = p.x;
         particle.y = p.y;
         const tint = p.group === GROUP_WORKER ? WORKER_TINT : PERSON_TINT;
-        if (particle.tint !== tint) {
+        // Keep S-1 counts; hide only terminal passengers after actual completion.
+        const alpha = (p.group === 1 || p.group === 2) && p.state === 2 ? 0 : 1;
+        if (particle.tint !== tint || particle.alpha !== alpha) {
           particle.tint = tint;
+          particle.alpha = alpha;
           recoloured = true;
         }
       }

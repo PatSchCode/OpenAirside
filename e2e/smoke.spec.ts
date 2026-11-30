@@ -12,6 +12,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { _electron as electron, expect, test } from "@playwright/test";
+import { linuxLaunchArgs } from "./linux-launch-args.js";
 
 // Acceptance criterion of roadmap step 2.1: an empty Electron window starts and
 // the utility process reports a loaded napi module (ADR-009, ADR-018). Since
@@ -20,9 +21,6 @@ import { _electron as electron, expect, test } from "@playwright/test";
 // pack (S-4) and `packs.*` (S-6); since step 2.5 save games (S-5, `saves.*`),
 // the log file (`logs.*`) and the error form `{ code, textKey, params }`.
 const packaged = process.env.OPENAIRSIDE_E2E_EXECUTABLE;
-// Linux runners and containers cannot start the Chromium OS sandbox without a
-// SUID helper; same pattern as the spike builds. Linux sandbox: roadmap step 7.2.
-const sandboxArgs = process.platform === "linux" ? ["--no-sandbox"] : [];
 
 /** Entries of the base pack: its objects plus every language entry and text of `lang/` (S-4, ADR-031). */
 function baseEntries(): number {
@@ -115,7 +113,11 @@ test("window opens and core reports ready", async () => {
     // OPENAIRSIDE_E2E_EXECUTABLE points to a packaged build (release.yml); without
     // it the test starts the development build from the repository root.
     ...(packaged === undefined ? {} : { executablePath: packaged }),
-    args: [...(packaged === undefined ? ["."] : []), ...sandboxArgs, `--user-data-dir=${userData}`],
+    args: [
+      ...(packaged === undefined ? ["."] : []),
+      ...linuxLaunchArgs,
+      `--user-data-dir=${userData}`,
+    ],
     env: { ...process.env, ELECTRON_ENABLE_LOGGING: "1" },
   });
   try {
@@ -505,5 +507,41 @@ test("window opens and core reports ready", async () => {
   } finally {
     await app.close();
     rmSync(userData, { recursive: true, force: true });
+  }
+});
+
+test("missing WebGL2 shows the localized startup error", async () => {
+  const userData = mkdtempSync(path.join(os.tmpdir(), "openairside-e2e-no-webgl-"));
+  writeFileSync(path.join(userData, "settings.json"), JSON.stringify({ language: "de" }));
+  const app = await electron.launch({
+    ...(packaged === undefined ? {} : { executablePath: packaged }),
+    args: [
+      ...(packaged === undefined ? ["."] : []),
+      ...linuxLaunchArgs,
+      `--user-data-dir=${userData}`,
+    ],
+  });
+  try {
+    const window = await app.firstWindow();
+    // Deny only WebGL2 at the browser boundary so any fallback remains available.
+    await window.addInitScript(() => {
+      const getContext = Reflect.get(HTMLCanvasElement.prototype, "getContext");
+      HTMLCanvasElement.prototype.getContext = new Proxy(getContext, {
+        apply(target, canvas, args: unknown[]) {
+          if (args[0] === "webgl2") return null;
+          return Reflect.apply(target, canvas, args) as RenderingContext | null;
+        },
+      });
+    });
+    await window.reload();
+    await expect(window.getByRole("alert")).toContainText("OpenAirside benötigt WebGL 2.");
+    await expect(window.locator("#root")).not.toHaveAttribute("data-ready", "true");
+    await expect(window.locator("#root canvas")).toHaveCount(0);
+  } finally {
+    try {
+      await app.close();
+    } finally {
+      rmSync(userData, { recursive: true, force: true });
+    }
   }
 });

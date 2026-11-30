@@ -2,6 +2,7 @@ import { mkdtempSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { _electron as electron, expect, test } from "@playwright/test";
+import { linuxLaunchArgs } from "./linux-launch-args.js";
 
 // Acceptance of step 3.1b (ADR-038, measure (11)): the resting world reaches
 // the playfield over S-1 layout 2 and survives several session changes. Each
@@ -9,14 +10,17 @@ import { _electron as electron, expect, test } from "@playwright/test";
 // is asked for again, the display of the old session is gone, and no world
 // section is dropped as malformed.
 const packaged = process.env.OPENAIRSIDE_E2E_EXECUTABLE;
-const sandboxArgs = process.platform === "linux" ? ["--no-sandbox"] : [];
 
 test("the world follows four session changes and a build action", async () => {
   test.setTimeout(120_000);
   const userData = mkdtempSync(path.join(os.tmpdir(), "openairside-e2e-world-"));
   const app = await electron.launch({
     ...(packaged === undefined ? {} : { executablePath: packaged }),
-    args: [...(packaged === undefined ? ["."] : []), ...sandboxArgs, `--user-data-dir=${userData}`],
+    args: [
+      ...(packaged === undefined ? ["."] : []),
+      ...linuxLaunchArgs,
+      `--user-data-dir=${userData}`,
+    ],
   });
   try {
     const window = await app.firstWindow();
