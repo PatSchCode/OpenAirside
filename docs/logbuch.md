@@ -17,12 +17,23 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 folgt. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für den Electron-Download liegt zur separaten Entscheidung vor.
+Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 lokal gemessen, Integration baut auf PR #54 auf. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für den Electron-Download liegt zur separaten Entscheidung vor.
 
 ---
 
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
+
+### 2026-11-30 – [SESSIONENDE] – Suche und Feinwege für 3.11 vermessen
+
+- **Umfang:** Eine Erkundungssitzung. Vorhandenen Zielkatalog und Feldsatz mit 36/52/255 Zielen geprüft und Suchentscheid sowie geteilten 8 × 8-Feinweg gegen Regeln des Kerns gemessen. Der Grenzfall 256 liefert `TooMany`, alle 64 Such- und Feinwegstarts erreichen das Ziel.
+- **Nachweis:** Release-Probe grün. Suchentscheid p99 0,549 ms und Feinwegabfrage p99 0,350 ms je 10.000 Anfragen. Unveränderter FR-017-Benchmark mit 10.000 Personen bei 1,417 ms p99. Prototyp und Wiederholungsbefehl stehen in der [Messnotiz](../spikes/3.11-suche-feinwege/README.md). Kein Quick-Start-Eingriff, keine Referenzhardware- oder Produktabnahme.
+- **Ergebnis und nächster Schritt:** Gemeinsame Felder beibehalten. 255 Gruppenziele lassen im gemessenen Modell Reserve. 3.3 erprobt den integrierten Ablauf, 4.1 die Last mit realer Zielzahl. Kein ADR für diese Erkundung. Integration nach PR #54, lokaler Commit nach Hooks. Laufzeitmodell und Kontextgröße unbestimmbar, keine Delegation.
+
+### 2026-11-30 – [SESSIONSTART] – Erkundung 3.11
+
+- **Stand-Prüfung:** `e5d16f8`, sauberer neuer Branch `erkundung/3-11-suche-feinwege` auf dem Abschlussabgleich aus PR #54. PR #54 ist der einzige offene PR. `origin/main` auf `3e0987c`, CI und Security grün; der Spielcode beider Stände ist identisch. Kein Merge von PR #54 in dieser Sitzung. Modellklasse und Kontextgröße unbestimmbar.
+- **Testsignal:** Rot bei Überschreiten des Ziel-Limits, unerlaubtem Schritt oder ausgebliebenem Zielerfolg im begrenzten Such-/Feinwegfall. Grün belegt gültige Wege und getrennte Messwerte für Feldaufbau, einen Suchentscheid und einen Feinwegschritt bei 10.000 Anfragen. Der Prototyp ersetzt keinen Lauf des integrierten Spiels.
 
 ### 2026-11-30 – [SESSIONENDE] – Abschluss 3.2 und Einführung des Test-zuerst-Ablaufs
 
