@@ -299,6 +299,7 @@ S-7 `terminalStations` liefert aus demselben abgeschlossenen Tick-Snapshot je St
 
 | Datum | Schnittstelle | Ergänzung | Schritt | Grundlage |
 |---|---|---|---|---|
+| 2026-11-30 | S-7 | `terminalStations` ergänzt `pathBlockReason?: "staffZone"`, wenn mindestens eine Anreise an der Station wegen einer Personalzone unerreichbar ist und der Nachweis zum aktuellen Raster und Ziel passt. `blocked` bleibt bestehen. | 3.3, FR-043 | Regel-008 |
 | 2026-11-06 | S-2/S-5/S-7/Port | serviceTicks statt throughput, räumliche Phasen/Reservierungen und vollständige Wartediagnose; Port 3, Weltformat 6 ohne Migration aus 5, S-1-Layout weiter 2 | 3.2 C1/C2 | ADR-054 |
 | 2026-11-05 | S-8, S-6 | Bestehende Fehlerkorrelation/Sprachgrenzen im Hauptprozess durchgesetzt; Formen und Versionen unverändert | Q.10-N2 | ADR-052 |
 | 2026-11-05 | S-8 | Bestehende Portübergabe ausdrücklich validiert; Nachrichtenart und genau ein Port, Zusatzfelder erlaubt | Q.10-N5 | ADR-053 |

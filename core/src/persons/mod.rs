@@ -212,7 +212,20 @@ impl Persons {
     /// Complete per-station telemetry, aggregated once over the person pool.
     #[must_use]
     pub fn station_points(&self, build: &Build) -> Vec<crate::frame::TerminalStationPoint> {
-        station::points(self.pool.as_slice(), build, &self.station_telemetry)
+        station::points(self.pool.as_slice(), build, &self.station_telemetry, None)
+    }
+
+    pub(crate) fn station_points_with_fields(
+        &self,
+        build: &Build,
+        fields: &FieldSet,
+    ) -> Vec<crate::frame::TerminalStationPoint> {
+        station::points(
+            self.pool.as_slice(),
+            build,
+            &self.station_telemetry,
+            Some(fields),
+        )
     }
 
     /// Waiting in the physical line, including travel to service; excludes backlog.

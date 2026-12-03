@@ -562,9 +562,11 @@ pub(super) fn points(
     persons: &[Person],
     build: &Build,
     served: &[StationTelemetry],
+    fields: Option<&FieldSet>,
 ) -> Vec<crate::frame::TerminalStationPoint> {
-    use crate::frame::TerminalStationPoint;
+    use crate::frame::{PathBlockReason, TerminalStationPoint};
     let mut by_target = [None; 256];
+    let mut current_grid = None;
     let counts = route_counts(build.stations());
     let mut points = build
         .stations()
@@ -587,6 +589,7 @@ pub(super) fn points(
                 waiting_ticks: 0,
                 max_waiting_ticks: 0,
                 blocked: false,
+                path_block_reason: None,
             }
         })
         .collect::<Vec<_>>();
@@ -642,8 +645,20 @@ pub(super) fn points(
                 cell(a, s, build).unwrap(),
                 cell(b, s, build).unwrap(),
             )
+        } else if p.phase == Phase::Approach {
+            if out.path_block_reason.is_none()
+                && let Some(fields) = fields
+                && fields.blocked_by_staff_zone(p.target, p.pos())
+                && *current_grid
+                    .get_or_insert_with(|| build.grid().matches_walkability(&fields.source().grid))
+                && fields.source().targets.get(usize::from(p.target))
+                    == build.targets().get(usize::from(p.target))
+            {
+                out.path_block_reason = Some(PathBlockReason::StaffZone);
+            }
+            out.path_block_reason.is_some() || approach_blocked(p, build)
         } else {
-            p.phase == Phase::Approach && approach_blocked(p, build)
+            false
         };
     }
     points

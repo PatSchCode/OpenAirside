@@ -340,6 +340,10 @@ jobs:
         if: needs.changes.outputs.code != 'false'
       - run: npm ci
         if: needs.changes.outputs.code != 'false'
+      - name: Electron-Binärdatei vorbereiten
+        if: needs.changes.outputs.code != 'false'
+        timeout-minutes: 3
+        run: npm exec --no -- install-electron
       - run: npm run build
         if: needs.changes.outputs.code != 'false'
       - name: Playwright (Linux, virtueller Bildschirm)

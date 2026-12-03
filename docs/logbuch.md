@@ -17,7 +17,7 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 mit PR #55 abgeschlossen. 3.3 in Arbeit, begrenzte Suche beim Stationsantritt nach Rot-Grün-Nachweis integriert. Wegweiser und Bewegung teilen die Schrittregeln. Der blockierte Check-in ist als Verhaltenstest für die kommende Meldung über Personalzonen abgesichert. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für den Electron-Download liegt zur separaten Entscheidung vor.
+Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 mit PR #55 abgeschlossen. 3.3 in Arbeit, begrenzte Suche beim Stationsantritt nach Rot-Grün-Nachweis integriert. Das Stationspanel zeigt eine bestätigte Personalzonen-Sperre auf Deutsch und Englisch. Die weiteren Ursachen bleiben in FR-043. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für Electron ist nach ADR-057 auf allen drei Runnern bestätigt. Der npm-Audit-Fix aus ADR-056 wird mit diesem Stand zusammen geprüft.
 
 ---
 
@@ -28,6 +28,36 @@ Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalflus
 
 - **Entscheidung:** [ADR-056](decisions/ADR-056.md), gezielter Build-Adapter ohne Audit-Ausnahme. Freigabe und Plattformnachweis liegen vor.
 - **Nächster Schritt:** Pflichtchecks für #59 auf aktuellem Kopf prüfen, dann #58 auf `main` nachziehen. Keine Delegation; Laufzeitmodell unbestimmbar.
+
+### 2026-12-03 03:09 (Europe/Berlin) – [SESSIONENDE] – Electron-Vorbereitung in PR #58
+
+- **Dauer und Ergebnis:** Kurze CI-Sitzung. Nach Freigabe wurde die bereits fixierte Electron-Binärdatei als Vorbereitungsschritt mit eigenem Drei-Minuten-Limit vor Build und Playwright eingeplant. Lokaler YAML-Strukturvergleich: nur dieser Schritt ist neu.
+- **Offen und nächster Schritt:** Commit für PR #58 nach lokalen Hooks aktualisieren; Windows, Linux und macOS auf frischen GitHub-Runnern prüfen. Kein Merge. READY-Status, Quick Start und 3.3-Funktionsumfang unverändert.
+- **Bilanz:** Keine Delegation; Laufzeitmodell und Kontextgröße unbestimmbar. Das Ablaufdaten-Register erfordert keinen neuen Schritt für diesen Patch.
+
+### 2026-12-03 03:09 (Europe/Berlin) – [ADR-ANGELEGT] – Electron-Vorbereitung
+
+- **Entscheidung:** [ADR-057](decisions/ADR-057.md), reaktiver CI-Nachtrag mit Reflexion nach Regel-009.
+
+### 2026-12-03 02:08 (UTC) – [SESSIONSTART] – Electron-Download im CI vorbereiten
+
+- **Stand-Prüfung:** Sauberer Checkout auf `36ab47d`, `feat/3-3-personalzonen-diagnose` entspricht dem Remote-Branch. `main` auf `0f8ba37`, PR #58 offen. Laufzeitmodell und Kontextgröße unbestimmbar, keine Delegation.
+- **Freigabe:** Der Projektinhaber genehmigte den Q.10-Patch für PR #58. Entscheidung und Diagnose: ADR-057. Kein Merge.
+- **Rotsignal:** Der Windows-Rauchtest überschreitet beim ersten Electron-Download das Testlimit. Der Positivlauf muss Vorbereitung und Rauchtest getrennt bestehen.
+
+### 2026-11-30 16:39 – [SESSIONENDE] – Erster Diagnosefall in FR-043
+
+- **Dauer und Ergebnis:** Rund 14 Minuten seit Sessionstart. Der Feldaufbau berechnet die durch Personalzonen getrennten Anreisen. S-7 liefert den optionalen Grund `staffZone`, das Stationspanel zeigt den dazugehörigen Text. Begehbarkeit und Zonen des Rasters sowie das Ziel müssen zum Nachweis passen. Der Spielstand trägt weiterhin die bisherige Eingabe der Wegweiser.
+- **Rot und Grün:** Auf `0f8ba37` meldete `cargo test --locked --offline -p openairside-core --test path_diagnostics` nur `blocked`. Vitest zeigte den allgemeinen Text. Nach der Umsetzung bestehen beide. Der Kernfall prüft zusätzlich alten Wegweiser, Wegkostenänderung, Wand, legalen Umweg und Freigabe. Lokal bestanden 304 Rust-Tests, 538 TypeScript-Tests (82,24 % Zeilenabdeckung) und alle fünf Electron-Rauchtests.
+- **Leistung:** Im 64-Ziele-Referenzterminal bleibt der Feldaufbau lokal bei rund 3,0 s. Der Zwei-vCPU-Host überschritt bei 2+2 Threads den p99-Grenzwert (5,647 und 7,894 ms). Mit 1+1 Threads waren 2,916 s und 1,242 ms im Rahmen, ohne Feldübernahme im Messfenster. Eine Zusatzmessung mit zwölf Zellen der Sicherheitsdurchgänge als Personalzone benötigte 2,575–2,586 s für den Feldaufbau, bei offenen Durchgängen 2,854–2,904 s. Für die Diagnose kamen dort 9,96 MB hinzu.
+- **Offen und nächster Schritt:** Physisch unterbrochene Verbindung als nächsten Grund in FR-043 unterscheiden. Die grafische Bearbeitung von Personalzonen bleibt offen. Kein neuer Quick-Start-Schritt, keine neuen Termine aus dem Ablaufdaten-Register.
+- **Bilanz:** Ausführung ohne Delegation. Laufzeitmodell und Kontextgröße unbestimmbar. Commit mit Fahrplan-Referenz und Prüfung am Pull Request.
+
+### 2026-11-30 16:25 – [SESSIONSTART] – Wegdiagnose für Personalzonen
+
+- **Stand-Prüfung:** Sauber auf `0f8ba37`, neuer Branch `feat/3-3-personalzonen-diagnose` von `origin/main`. PR #57 gemergt, keine offenen PRs. Modellklasse und Kontextgröße unbestimmbar.
+- **Testsignal:** Der Check-in meldet im aktuellen Bild eine Personalzone als Ursache, wenn der Weg mit derselben Geometrie und aufgehobenem Personalzonen-Zugang existiert. Rot bei fehlendem Grund, falscher Zuordnung bei einer Wand oder veralteter Meldung nach Freigabe. Deutsch und Englisch nutzen den bestehenden Stationsstatus. Weitere Sperrursachen folgen als eigene Teilaufgaben.
+- **Vertragsabgleich:** S-7 ist belastbar. Ein optionaler Diagnosecode in den bestehenden Stationsdaten ergänzt den Vertrag nach Regel-008.
 
 ### 2026-11-30 14:56 – [SESSIONENDE] – Schrittregeln für 3.3 zusammengeführt
 
@@ -716,25 +746,7 @@ Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalflus
 - **Modus/Werkzeug:** Codex Desktop.
 - **Modell:** eingestellt und bedient: GPT-5/Codex laut Systemkontext; Modellklasse: unbestimmbar (Zuordnung im Projektkontext nennt nur Claude-Modelle; keine Laufzeitabfrage verfügbar). Quelle: Systemkontext.
 
-### 2026-11-04 (Europe/Berlin) – [SESSIONENDE] – CLAUDE-Analyse
-
-- **Session-Dauer:** kurz; genaue Laufzeit nicht verfügbar.
-- **Bearbeitet:** Analyse von `CLAUDE.md`; keine Umsetzung.
-- **Erreicht:** Verbindliche Abläufe, Stopps und erkennbare Regelkonflikte bewertet. README-Synchronisation gegen den dokumentierten Projektstand geprüft: kein Befund. Inter-Pflicht-Drift in den für diese Analyse berührten Ankern (Status, Blockerzahl, Reaktiv-Quote, Reifegrad-Regel) nicht festgestellt.
-- **Offen geblieben:** Die aufgezeigten Methodikprobleme sind nicht geändert; dies wäre eine Änderung des verbindlichen Regelwerks und damit außerhalb des Auftrags.
-- **Nächster Schritt:** Entscheidung des Projektinhabers, ob die Regeln in `CLAUDE.md` und die tool-spezifische Modellklassenzuordnung bereinigt werden sollen.
-- **Modell-Bilanz:** Modellklasse unbestimmbar; keine Fahrplan-Schritte bearbeitet, nichts abgegeben.
-- **Kontextgröße:** nicht feststellbar.
-- **Ablaufdaten-Prüfung:** keine Änderung gegenüber dem letzten Sessionende.
-- **Änderungsstand:** `docs/logbuch.md` ist ausschließlich wegen der verpflichtenden Sessioneinträge uncommitted; kein Commit erstellt, da der Auftrag eine Analyse und keine Repository-Änderung verlangte.
-
-### 2026-11-04 (Europe/Berlin) – [SESSIONSTART] – CLAUDE-Analyse
-
-- **Letzter Stand:** `[SESSIONENDE]` 2026-10-28 21:15 UTC; danach `[BEOBACHTUNG]` 21:45 UTC. Phase 3 läuft, 3.1c ist nach grüner CI auf PR #38 erledigt und wartet auf den Merge nach Freigabe; anschließend 3.2.
-- **Geplant für diese Session:** `CLAUDE.md` analysieren; keine Umsetzung angefordert.
-- **Vorabprüfung:** Pflichtlektüre durchlaufen: `project-context.md` vollständig; Logbuch ab letztem `[SESSIONENDE]`; Fahrplan aktueller Stand und Phase 3; Architektur Abschnitte 1, 2 und 9; Decisions Teil A und C; aktive Blocker: keine; Requirements-Übersicht (Klasse G).
-- **Modus/Werkzeug:** Codex Desktop.
-- **Modell:** eingestellt und bedient: GPT-5/Codex laut Systemkontext; Modellklasse: unbestimmbar (die Zuordnung in `project-context.md` nennt nur Claude-Modellklassen; keine Laufzeitabfrage verfügbar). Quelle: Systemkontext.
+November-Details: [Archiv 2026-11](archiv/logbuch-2026-11.md).
 
 Oktober-Details: [Archiv 2026-10](archiv/logbuch-2026-10.md).
 

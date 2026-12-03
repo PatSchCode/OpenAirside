@@ -145,6 +145,14 @@ pub struct PersonPoint {
     pub heading: u8,
 }
 
+/// A proven cause of an unreachable station approach.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub enum PathBlockReason {
+    StaffZone,
+}
+
 /// Station telemetry of the captured frame, used by S-7 and terminal
 /// overlays. The values are computed by the simulation core, never by the
 /// renderer.
@@ -172,6 +180,10 @@ pub struct TerminalStationPoint {
     pub max_waiting_ticks: u32,
     /// A required station edge or approaching route is blocked.
     pub blocked: bool,
+    /// Present if the current field identifies a concrete cause.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub path_block_reason: Option<PathBlockReason>,
     /// Passengers served in the latest tick.
     pub served: u16,
     /// Sum over backlog and queue. At most MAX_PERSONS * u32::MAX, hence
@@ -237,7 +249,9 @@ impl Snapshot {
             });
         });
         self.terminal_stations.clear();
-        self.terminal_stations = world.persons().station_points(world.build());
+        self.terminal_stations = world
+            .persons()
+            .station_points_with_fields(world.build(), world.wayfinding().fields());
     }
 
     /// Content of the session of the snapshot; empty before the first

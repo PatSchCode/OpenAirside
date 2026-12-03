@@ -13,8 +13,8 @@
 
 use rayon::prelude::*;
 
-use crate::build::access::Rules;
-use crate::build::grid::{BLOCK, BLOCK_CELLS, FLOORS, GridSnapshot, floor_index};
+use crate::build::access::{AccessProfile, Rules};
+use crate::build::grid::{BLOCK, BLOCK_CELLS, FLOORS, GridSnapshot, STAFF_ZONE, floor_index};
 use crate::build::target::Target;
 use crate::geometry::CellPos;
 
@@ -337,6 +337,46 @@ fn dijkstra(topo: &Topology, seeds: &[u32], rules: Rules, dir: &mut [u8], dist: 
     }
 }
 
+/// Find additional cells that can reach the target when staff-zone entry is allowed.
+fn staff_zone_blocked_cells(topo: &Topology, dir: &[u8], rules: Rules) -> Option<Vec<u64>> {
+    let rules = rules.allowing_staff_zone_entry();
+    let mut extra = vec![0; dir.len().div_ceil(64)];
+    let mut pending = Vec::new();
+    let mut found = false;
+    // In reverse, a newly allowed edge starts at a reachable staff cell.
+    // Continue only into the cells that the original field could not reach.
+    for (index, (&direction, &flags)) in dir.iter().zip(&topo.flags).enumerate() {
+        if direction == UNREACHABLE || flags & STAFF_ZONE == 0 {
+            continue;
+        }
+        pending.push(index as u32);
+        while let Some(c) = pending.pop() {
+            for outward in 0..=DOWN {
+                let (previous, forward) = match outward {
+                    UP => (topo.vertical(c, UP), DOWN),
+                    DOWN => (topo.vertical(c, DOWN), UP),
+                    d => (topo.neighbour(c, usize::from(d)), (d + 4) % 8),
+                };
+                let Some(previous) = previous else {
+                    continue;
+                };
+                let index = previous as usize;
+                let bit = 1 << (index % 64);
+                if dir[index] != UNREACHABLE
+                    || extra[index / 64] & bit != 0
+                    || topo.step(previous, forward, rules).is_none()
+                {
+                    continue;
+                }
+                extra[index / 64] |= bit;
+                found = true;
+                pending.push(previous);
+            }
+        }
+    }
+    found.then_some(extra)
+}
+
 /// All flow fields for one grid state, immutable once built.
 pub struct FieldSet {
     revision: u32,
@@ -347,6 +387,8 @@ pub struct FieldSet {
     targets: usize,
     data: Vec<u8>,
     unreachable: Vec<u32>,
+    /// Derived reachability evidence, present only for affected passenger fields.
+    staff_zone_blocks: Vec<Option<Vec<u64>>>,
     /// Counts the set in a [`super::gauge::Gauge`] while it lives (ADR-041).
     token: Option<Token>,
 }
@@ -379,24 +421,41 @@ impl FieldSet {
         let targets = input.targets.len();
         let mut data = vec![UNREACHABLE; cells * targets];
         let mut unreachable = vec![0u32; targets];
+        let mut staff_zone_blocks = vec![None; targets];
         if cells > 0 && targets > 0 {
             let seeds: Vec<Vec<u32>> = input
                 .targets
                 .iter()
                 .map(|t| t.cells.iter().filter_map(|&p| topo.index_of(p)).collect())
                 .collect();
-            let rules: Vec<Rules> = input.targets.iter().map(|t| t.profile.rules()).collect();
+            let passenger = AccessProfile::Passenger.rules();
+            let has_staff_zone = input
+                .targets
+                .iter()
+                .any(|t| t.profile == AccessProfile::Passenger)
+                && topo
+                    .flags
+                    .iter()
+                    .any(|&f| f & STAFF_ZONE != 0 && passenger.walkable(f));
             data.par_chunks_mut(cells)
                 .zip(unreachable.par_iter_mut())
-                .zip(seeds.par_iter().zip(rules.par_iter()))
+                .zip(staff_zone_blocks.par_iter_mut())
+                .zip(seeds.par_iter().zip(&input.targets))
                 .for_each_init(
                     || vec![u32::MAX; cells],
-                    |dist, ((dir, count), (seeds, &rules))| {
+                    |dist, (((dir, count), blocked), (seeds, target))| {
+                        let rules = target.profile.rules();
                         dist.fill(u32::MAX);
                         dijkstra(&topo, seeds, rules, dir, dist);
                         *count = (0..cells as u32)
                             .filter(|&c| topo.walkable(c, rules) && dir[c as usize] == UNREACHABLE)
                             .count() as u32;
+                        if has_staff_zone
+                            && target.profile == AccessProfile::Passenger
+                            && *count > 0
+                        {
+                            *blocked = staff_zone_blocked_cells(&topo, dir, rules);
+                        }
                     },
                 );
         }
@@ -407,6 +466,7 @@ impl FieldSet {
             targets,
             data,
             unreachable,
+            staff_zone_blocks,
             token: None,
         }
     }
@@ -448,10 +508,16 @@ impl FieldSet {
         self.topo.cell_count()
     }
 
-    /// Memory of the direction bytes.
+    /// Memory of the direction bytes and the derived diagnosis bitsets.
     #[must_use]
     pub fn bytes(&self) -> usize {
         self.data.len()
+            + self
+                .staff_zone_blocks
+                .iter()
+                .flatten()
+                .map(|bits| std::mem::size_of_val(bits.as_slice()))
+                .sum::<usize>()
     }
 
     /// Walkable cells without a way to the target.
@@ -461,6 +527,17 @@ impl FieldSet {
             .get(usize::from(target))
             .copied()
             .unwrap_or(0)
+    }
+
+    /// Whether lifting staff-zone entry alone restores a route in this field.
+    pub(crate) fn blocked_by_staff_zone(&self, target: u8, pos: CellPos) -> bool {
+        let Some(Some(blocked)) = self.staff_zone_blocks.get(usize::from(target)) else {
+            return false;
+        };
+        self.topo.index_of(pos).is_some_and(|index| {
+            let index = index as usize;
+            blocked[index / 64] & (1 << (index % 64)) != 0
+        })
     }
 
     /// Direction byte for `pos` towards `target`: 0 … 7 planar, [`UP`],
@@ -1057,9 +1134,9 @@ mod tests {
 
     #[test]
     fn a_staff_zone_is_left_by_everyone_and_entered_by_staff_only() {
-        // Hall 0 … 9, staff zone 10 … 19, hall 20 … 29.
+        // Hall 0 … 9, staff zone 10 … 19, hall 20 … 39 across a block border.
         let mut grid = Grid::new(MapSize::new(64, 8).unwrap());
-        for x in 0..30u16 {
+        for x in 0..40u16 {
             let cell = Cell::floor(Zone::Landside).with_staff_zone((10..20).contains(&x));
             grid.set(pos(x, 3, 0), cell).unwrap();
         }
@@ -1088,6 +1165,18 @@ mod tests {
         );
         assert_eq!(set.dir(2, pos(15, 3, 0)), ARRIVED, "inside the zone");
         assert_eq!(set.dir(3, pos(5, 3, 0)), 0, "staff enter");
+
+        for target in [0, 2] {
+            for x in 0..64 {
+                let start = pos(x, 3, 0);
+                assert_eq!(
+                    set.blocked_by_staff_zone(target, start),
+                    set.dir(target, start) == UNREACHABLE
+                        && set.dir(target + 1, start) != UNREACHABLE,
+                    "target {target}, x {x}"
+                );
+            }
+        }
     }
 
     #[test]

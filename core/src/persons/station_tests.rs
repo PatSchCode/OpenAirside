@@ -277,7 +277,7 @@ fn blocked_half_edge_holds_and_reopens_without_teleporting() {
         ),
         (p.pos(), p.heading, 0.5, 1)
     );
-    assert!(station::points(&persons, world.build(), &[])[1].blocked);
+    assert!(station::points(&persons, world.build(), &[], None)[1].blocked);
     world.set_walls(area, false).unwrap();
     run(&mut persons, &mut index, world.build());
     assert!((persons[0].progress - 0.6).abs() < 0.0001);
@@ -479,7 +479,7 @@ fn approach_checks_both_current_stair_ends_while_an_old_field_remains() {
             world.build(),
         );
         assert_eq!(held, p);
-        assert!(station::points(&[held], world.build(), &[])[0].blocked);
+        assert!(station::points(&[held], world.build(), &[], None)[0].blocked);
         world
             .build_mut()
             .grid_mut()

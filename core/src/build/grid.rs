@@ -602,6 +602,23 @@ impl Grid {
         self.snapshot.clone()
     }
 
+    /// Whether flags and zones in the snapshot still match the live grid.
+    pub(crate) fn matches_walkability(&self, snapshot: &GridSnapshot) -> bool {
+        self.snapshot.map == snapshot.map
+            && self
+                .snapshot
+                .table
+                .iter()
+                .zip(&snapshot.table)
+                .all(|(a, b)| match (a, b) {
+                    (Some(a), Some(b)) => {
+                        Arc::ptr_eq(a, b) || (a.flags() == b.flags() && a.zones() == b.zones())
+                    }
+                    (None, None) => true,
+                    _ => false,
+                })
+    }
+
     /// Feeds the complete grid content into `hasher`.
     pub fn hash_into(&self, hasher: &mut StateHasher) {
         hasher.u32(u32::try_from(self.stored).unwrap_or(u32::MAX));
