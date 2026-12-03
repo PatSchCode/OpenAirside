@@ -24,6 +24,11 @@ Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalflus
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
 
+### 2026-12-03 11:00 (Europe/Berlin) – [ADR-ANGELEGT] – npm-Audit in PR #59
+
+- **Entscheidung:** [ADR-056](decisions/ADR-056.md), gezielter Build-Adapter ohne Audit-Ausnahme. Freigabe und Plattformnachweis liegen vor.
+- **Nächster Schritt:** Pflichtchecks für #59 auf aktuellem Kopf prüfen, dann #58 auf `main` nachziehen. Keine Delegation; Laufzeitmodell unbestimmbar.
+
 ### 2026-11-30 14:56 – [SESSIONENDE] – Schrittregeln für 3.3 zusammengeführt
 
 - **Dauer und Ergebnis:** Rund zehn Minuten seit dem ersten Ausgangstest. `build/access.rs` enthält die gemeinsamen Regeln für Diagonalen und Treppen neben den bestehenden Zugangsregeln. Der Feldaufbau liest weiterhin seine vorbereiteten Nachbarindizes, die Bewegung die aktuellen Rasterzellen.

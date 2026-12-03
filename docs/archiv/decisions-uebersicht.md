@@ -61,3 +61,4 @@ Bei jeder neuen Entscheidung diese vollständige Übersicht mitpflegen.
 | 053 | 2026-11-05 | Aktiv | OPERATIV | SECURITY, SCHNITTSTELLE | Sicherheit, Schnittstellenvalidierung | S-8-Portübergabe ausdrücklich validieren |
 | 054 | 2026-11-06 | Aktiv | REAKTIV | DATENMODELL, SCHNITTSTELLE, SECURITY, PERFORMANCE | Datenmodell, API-Verträge, Ladevalidierung, Architektur | Räumlichen Terminalfluss und nachweisbare Lektion nachbessern |
 | 055 | 2026-11-30 | Aktiv | REAKTIV | DEPLOYMENT | Startverhalten, Linux-E2E | WebGL2 beim Start verlangen und unter Linux per Software prüfen |
+| 056 | 2026-12-03 | Aktiv nach PR #59 | REAKTIV | SECURITY, DEPLOYMENT | Build/CI | npm-Audit mit begrenztem tar-8-Adapter beheben |
