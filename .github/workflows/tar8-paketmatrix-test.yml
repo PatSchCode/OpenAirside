@@ -1,0 +1,74 @@
+# Test-only workflow on the explicitly approved tar-8 test branch.
+# Reuses the existing Release build matrix without tags, publishing or uploads.
+name: tar 8 Paketmatrix
+
+on:
+  push:
+    branches: [test/q-1-tar8-paketmatrix]
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "26.11.1"
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: dist:win
+            exe: release/win-unpacked/OpenAirside.exe
+          - os: ubuntu-latest
+            target: dist:linux
+            exe: release/linux-unpacked/openairside
+          - os: macos-latest
+            target: dist:mac
+            exe: release/mac-arm64/OpenAirside.app/Contents/MacOS/OpenAirside
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2.9.2
+      - run: npm ci
+      - name: npm-Audit und Lizenzen
+        if: runner.os == 'Linux'
+        run: |
+          npm audit --audit-level=high
+          npm run check:licenses
+      - name: Frische Electron-Header mit node-gyp
+        run: |
+          npm run prepare:packaging
+          npm exec --no -- node-gyp install --devdir .tar8-header-test --target 44.9.3 --dist-url https://www.electronjs.org/headers
+      - name: Paket bauen (ohne Beglaubigung, siehe project-context.md Abschnitt 8)
+        run: npm run ${{ matrix.target }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Signatur prüfen (macOS, ad hoc, ADR-015)
+        if: runner.os == 'macOS'
+        run: |
+          app="release/mac-arm64/OpenAirside.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | tee codesign.txt
+          grep -q "Signature=adhoc" codesign.txt
+          codesign --verify --verbose=2 "$app/Contents/Resources/app/app/native/openairside-bridge.node"
+      - name: Rauchtest des Pakets (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:e2e
+        env:
+          OPENAIRSIDE_E2E_EXECUTABLE: ${{ github.workspace }}/${{ matrix.exe }}
+      - name: Rauchtest des Pakets
+        if: runner.os != 'Linux'
+        shell: bash
+        run: npm run test:e2e
+        env:
+          OPENAIRSIDE_E2E_EXECUTABLE: ${{ github.workspace }}/${{ matrix.exe }}
