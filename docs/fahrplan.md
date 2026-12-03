@@ -14,7 +14,7 @@
 - **Zuletzt abgeschlossen:** 3.11 `[ERLEDIGT]`. [Messung und Empfehlung](../spikes/3.11-suche-feinwege/README.md) sind mit PR #55 in `main`.
 - **Aktiver Schritt:** 3.3 `[IN ARBEIT]`. Der Check-in-Test ist mit begrenzter Suche grün (40 Takte mit Markierung, 55 ohne). Gemeinsame Schrittregeln und der Test für eine blockierende Personalzone liegen vor.
 - **Nächster Schritt:** Für den abgedeckten Fall zuerst die Meldung „Personalzone blockiert den Weg“ in FR-043 testen und im Spiel anzeigen. Feinwege, platzierbare Hinweise und Strom-Overlays folgen in 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
-- **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 4 / 10 über ADR-046 bis ADR-055; neue Ursachenreflexion zu ADR-054 vor Code durchgeführt.
+- **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 5 / 10 über ADR-047 bis ADR-056; npm-Audit-Reflexion in ADR-056.
 
 <!-- ANCHOR:phasen-typen -->
 ## Phasen-Typen
@@ -615,6 +615,11 @@ Test mit gemeinsamem Zeitlimit. Änderung am Workflow wartet auf eigene Freigabe
 - **Reifegrad-Wirkung:** keine
 - **Artefakte:** Versions-Tabelle, Folge-ADR, aktualisierte Register
 - **Notizen:** Nach dem ersten Lauf wird ein neuer Q.1-Termin mit der nächsten Frist angelegt.
+
+**Sicherheitsnachtrag (2026-12-03):** Der Paketbau nutzt den begrenzten
+[tar-8-Adapter](decisions/ADR-056.md) aus PR #59. Die separate Paketmatrix
+ist auf drei Plattformen grün. Adapter und Overrides erst entfernen, wenn
+beide Upstream-Pfade gepatchtes `tar` nativ unterstützen; dann erneut prüfen.
 
 #### Q.4: Audit-Advisories vom 2026-10-25 beheben (undici, fast-uri, Electron)
 
