@@ -244,9 +244,11 @@ export class TerminalPanel {
         service: station.serviceTicks / 3,
       });
       if (station.blocked) {
-        const message =
-          station.pathBlockReason === "staffZone" ? "ui.terminal.staffZone" : "ui.terminal.blocked";
-        row.textContent += ` ${t(message)}`;
+        const message = {
+          staffZone: "ui.terminal.staffZone",
+          disconnected: "ui.terminal.noWalkingRoute",
+        } as const;
+        row.textContent += ` ${t(station.pathBlockReason ? message[station.pathBlockReason] : "ui.terminal.blocked")}`;
       }
       rows.append(row);
     }
