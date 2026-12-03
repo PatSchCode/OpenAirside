@@ -14,7 +14,7 @@
 - **Zuletzt abgeschlossen:** 3.11 `[ERLEDIGT]`. [Messung und Empfehlung](../spikes/3.11-suche-feinwege/README.md) sind mit PR #55 in `main`.
 - **Aktiver Schritt:** 3.3 `[IN ARBEIT]`. Der Check-in-Test ist mit begrenzter Suche grün (40 Takte mit Markierung, 55 ohne). Das Stationspanel meldet eine bestätigte Personalzonen-Sperre.
 - **Nächster Schritt:** In FR-043 eine physisch unterbrochene Verbindung von einer Zugangssperre unterscheiden und den Fall mit einer Wand im einzigen Durchgang absichern. Feinwege, platzierbare Hinweise und Strom-Overlays folgen in 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
-- **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 4 / 10 über ADR-046 bis ADR-055; neue Ursachenreflexion zu ADR-054 vor Code durchgeführt.
+- **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 5 / 10 über ADR-047 bis ADR-056; CI-Reflexion in ADR-056.
 
 <!-- ANCHOR:phasen-typen -->
 ## Phasen-Typen
@@ -456,16 +456,12 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 - **Artefakte:** ADR-050, AGENTS.md, Dokumentarchive, `docs/research/q.10-methodik-abgleich.md`, `docs/dev-prod-unterschiede.md`.
 - **Nachweise:** aktiver Pre-Commit-Hook und unabhängige Abschlussprüfung grün; Unicode-Budgets, Archivverlustvergleich und 90 lokale Linkziele grün. CI 42039133732 und Security 42039133699 auf `179aaed` grün; 16 Checks bestanden, 7 dokumentationsbedingt übersprungen. Matrix-Jobs melden Erfolg mit übersprungenen Code-Schritten, keine neue Laufzeitabnahme. Warnungsbestand gegen `main` verglichen, kein Zuwachs.
 
-**TDD und Electron-Vorbereitung (2026-11-30):** Test-zuerst-Regel und
-lokaler Watch-Befehl sind Teil des Abschlussabgleichs 3.2. Separater
-CI-Entscheidungsvorschlag: Im vorhandenen Electron-Job nach `npm ci`
-einmal plattformübergreifend `npm exec --no -- install-electron` ausführen.
-Den Download in einem eigenen Schritt mit drei Minuten Zeitlimit ausweisen.
-Abnahme: ein frischer Runner installiert Electron vor Playwright, ein
-Downloadfehler wird im Vorbereitungsschritt gemeldet, die bestehenden
-Testlimits und Pflichtchecks gelten weiter. Empfehlung ist die Vorbereitung
-im bestehenden Job. Die Alternative ist der bisherige Download beim ersten
-Test mit gemeinsamem Zeitlimit. Änderung am Workflow wartet auf eigene Freigabe.
+**TDD und Electron-Vorbereitung:** Test-zuerst-Regel und lokaler Watch-Befehl
+sind Teil des Abschlussabgleichs 3.2. CI-Vorbereitung nach
+[ADR-056](decisions/ADR-056.md) freigegeben und in PR #58 umgesetzt.
+**Nachweis offen:** Auf den drei frischen Runnern müssen die separate
+Vorbereitung (drei Minuten) und der unveränderte Rauchtest grün sein. Ein
+Downloadfehler muss im Vorbereitungsschritt sichtbar werden.
 
 #### Q.10-N1: Automatisierte Dokumentbudgets und PR-Metadatenprüfung vorlegen
 

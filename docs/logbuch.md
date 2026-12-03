@@ -17,12 +17,28 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 mit PR #55 abgeschlossen. 3.3 in Arbeit, begrenzte Suche beim Stationsantritt nach Rot-Grün-Nachweis integriert. Das Stationspanel zeigt eine bestätigte Personalzonen-Sperre auf Deutsch und Englisch. Die weiteren Ursachen bleiben in FR-043. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für den Electron-Download liegt zur separaten Entscheidung vor.
+Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 mit PR #55 abgeschlossen. 3.3 in Arbeit, begrenzte Suche beim Stationsantritt nach Rot-Grün-Nachweis integriert. Das Stationspanel zeigt eine bestätigte Personalzonen-Sperre auf Deutsch und Englisch. Die weiteren Ursachen bleiben in FR-043. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für Electron ist nach ADR-056 umgesetzt; der Runner-Nachweis steht aus.
 
 ---
 
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
+
+### 2026-12-03 03:09 (Europe/Berlin) – [SESSIONENDE] – Electron-Vorbereitung in PR #58
+
+- **Dauer und Ergebnis:** Kurze CI-Sitzung. Nach Freigabe wurde die bereits fixierte Electron-Binärdatei als Vorbereitungsschritt mit eigenem Drei-Minuten-Limit vor Build und Playwright eingeplant. Lokaler YAML-Strukturvergleich: nur dieser Schritt ist neu.
+- **Offen und nächster Schritt:** Commit für PR #58 nach lokalen Hooks aktualisieren; Windows, Linux und macOS auf frischen GitHub-Runnern prüfen. Kein Merge. READY-Status, Quick Start und 3.3-Funktionsumfang unverändert.
+- **Bilanz:** Keine Delegation; Laufzeitmodell und Kontextgröße unbestimmbar. Das Ablaufdaten-Register erfordert keinen neuen Schritt für diesen Patch.
+
+### 2026-12-03 03:09 (Europe/Berlin) – [ADR-ANGELEGT] – Electron-Vorbereitung
+
+- **Entscheidung:** [ADR-056](decisions/ADR-056.md), reaktiver CI-Nachtrag mit Reflexion nach Regel-009.
+
+### 2026-12-03 02:08 (UTC) – [SESSIONSTART] – Electron-Download im CI vorbereiten
+
+- **Stand-Prüfung:** Sauberer Checkout auf `36ab47d`, `feat/3-3-personalzonen-diagnose` entspricht dem Remote-Branch. `main` auf `0f8ba37`, PR #58 offen. Laufzeitmodell und Kontextgröße unbestimmbar, keine Delegation.
+- **Freigabe:** Der Projektinhaber genehmigte den Q.10-Patch für PR #58. Entscheidung und Diagnose: ADR-056. Kein Merge.
+- **Rotsignal:** Der Windows-Rauchtest überschreitet beim ersten Electron-Download das Testlimit. Der Positivlauf muss Vorbereitung und Rauchtest getrennt bestehen.
 
 ### 2026-11-30 16:39 – [SESSIONENDE] – Erster Diagnosefall in FR-043
 
@@ -725,25 +741,7 @@ Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalflus
 - **Modus/Werkzeug:** Codex Desktop.
 - **Modell:** eingestellt und bedient: GPT-5/Codex laut Systemkontext; Modellklasse: unbestimmbar (Zuordnung im Projektkontext nennt nur Claude-Modelle; keine Laufzeitabfrage verfügbar). Quelle: Systemkontext.
 
-### 2026-11-04 (Europe/Berlin) – [SESSIONENDE] – CLAUDE-Analyse
-
-- **Session-Dauer:** kurz; genaue Laufzeit nicht verfügbar.
-- **Bearbeitet:** Analyse von `CLAUDE.md`; keine Umsetzung.
-- **Erreicht:** Verbindliche Abläufe, Stopps und erkennbare Regelkonflikte bewertet. README-Synchronisation gegen den dokumentierten Projektstand geprüft: kein Befund. Inter-Pflicht-Drift in den für diese Analyse berührten Ankern (Status, Blockerzahl, Reaktiv-Quote, Reifegrad-Regel) nicht festgestellt.
-- **Offen geblieben:** Die aufgezeigten Methodikprobleme sind nicht geändert; dies wäre eine Änderung des verbindlichen Regelwerks und damit außerhalb des Auftrags.
-- **Nächster Schritt:** Entscheidung des Projektinhabers, ob die Regeln in `CLAUDE.md` und die tool-spezifische Modellklassenzuordnung bereinigt werden sollen.
-- **Modell-Bilanz:** Modellklasse unbestimmbar; keine Fahrplan-Schritte bearbeitet, nichts abgegeben.
-- **Kontextgröße:** nicht feststellbar.
-- **Ablaufdaten-Prüfung:** keine Änderung gegenüber dem letzten Sessionende.
-- **Änderungsstand:** `docs/logbuch.md` ist ausschließlich wegen der verpflichtenden Sessioneinträge uncommitted; kein Commit erstellt, da der Auftrag eine Analyse und keine Repository-Änderung verlangte.
-
-### 2026-11-04 (Europe/Berlin) – [SESSIONSTART] – CLAUDE-Analyse
-
-- **Letzter Stand:** `[SESSIONENDE]` 2026-10-28 21:15 UTC; danach `[BEOBACHTUNG]` 21:45 UTC. Phase 3 läuft, 3.1c ist nach grüner CI auf PR #38 erledigt und wartet auf den Merge nach Freigabe; anschließend 3.2.
-- **Geplant für diese Session:** `CLAUDE.md` analysieren; keine Umsetzung angefordert.
-- **Vorabprüfung:** Pflichtlektüre durchlaufen: `project-context.md` vollständig; Logbuch ab letztem `[SESSIONENDE]`; Fahrplan aktueller Stand und Phase 3; Architektur Abschnitte 1, 2 und 9; Decisions Teil A und C; aktive Blocker: keine; Requirements-Übersicht (Klasse G).
-- **Modus/Werkzeug:** Codex Desktop.
-- **Modell:** eingestellt und bedient: GPT-5/Codex laut Systemkontext; Modellklasse: unbestimmbar (die Zuordnung in `project-context.md` nennt nur Claude-Modellklassen; keine Laufzeitabfrage verfügbar). Quelle: Systemkontext.
+November-Details: [Archiv 2026-11](archiv/logbuch-2026-11.md).
 
 Oktober-Details: [Archiv 2026-10](archiv/logbuch-2026-10.md).
 
