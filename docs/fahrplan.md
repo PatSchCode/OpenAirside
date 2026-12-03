@@ -14,7 +14,7 @@
 - **Zuletzt abgeschlossen:** 3.11 `[ERLEDIGT]`. [Messung und Empfehlung](../spikes/3.11-suche-feinwege/README.md) sind mit PR #55 in `main`.
 - **Aktiver Schritt:** 3.3 `[IN ARBEIT]`. Der Check-in-Test ist mit begrenzter Suche grün (40 Takte mit Markierung, 55 ohne). Das Stationspanel meldet eine bestätigte Personalzonen-Sperre.
 - **Nächster Schritt:** In FR-043 eine physisch unterbrochene Verbindung von einer Zugangssperre unterscheiden und den Fall mit einer Wand im einzigen Durchgang absichern. Feinwege, platzierbare Hinweise und Strom-Overlays folgen in 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
-- **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 5 / 10 über ADR-047 bis ADR-056; CI-Reflexion in ADR-056.
+- **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 5 / 10 über ADR-048 bis ADR-057; Reflexionen zu npm-Audit und Electron-Vorbereitung in ADR-056 und ADR-057.
 
 <!-- ANCHOR:phasen-typen -->
 ## Phasen-Typen
@@ -458,10 +458,11 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 
 **TDD und Electron-Vorbereitung:** Test-zuerst-Regel und lokaler Watch-Befehl
 sind Teil des Abschlussabgleichs 3.2. CI-Vorbereitung nach
-[ADR-056](decisions/ADR-056.md) freigegeben und in PR #58 umgesetzt.
-**Nachweis offen:** Auf den drei frischen Runnern müssen die separate
-Vorbereitung (drei Minuten) und der unveränderte Rauchtest grün sein. Ein
-Downloadfehler muss im Vorbereitungsschritt sichtbar werden.
+[ADR-057](decisions/ADR-057.md) freigegeben und in PR #58 umgesetzt.
+**Nachweis:** Vorbereitung und Rauchtests auf Windows, macOS und Linux
+bestanden ([CI-Lauf](https://github.com/PatSchCode/OpenAirside/actions/runs/47017465045)).
+Der Windows-Download dauerte elf Sekunden. Der Gesamtstatus des damaligen
+Laufs war nur wegen des separaten npm-Audits rot (siehe ADR-056).
 
 #### Q.10-N1: Automatisierte Dokumentbudgets und PR-Metadatenprüfung vorlegen
 
@@ -611,6 +612,11 @@ Downloadfehler muss im Vorbereitungsschritt sichtbar werden.
 - **Reifegrad-Wirkung:** keine
 - **Artefakte:** Versions-Tabelle, Folge-ADR, aktualisierte Register
 - **Notizen:** Nach dem ersten Lauf wird ein neuer Q.1-Termin mit der nächsten Frist angelegt.
+
+**Sicherheitsnachtrag (2026-12-03):** Der Paketbau nutzt den begrenzten
+[tar-8-Adapter](decisions/ADR-056.md) aus PR #59. Die separate Paketmatrix
+ist auf drei Plattformen grün. Adapter und Overrides erst entfernen, wenn
+beide Upstream-Pfade gepatchtes `tar` nativ unterstützen; dann erneut prüfen.
 
 #### Q.4: Audit-Advisories vom 2026-10-25 beheben (undici, fast-uri, Electron)
 

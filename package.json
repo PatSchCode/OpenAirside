@@ -35,9 +35,10 @@
     "gen:schema": "node scripts/gen-schema.mjs",
     "check:schema": "node scripts/gen-schema.mjs --check",
     "check:graphics": "node scripts/assets.mjs",
-    "dist:win": "npm run build && electron-builder --win --publish never",
-    "dist:linux": "npm run build && electron-builder --linux --publish never",
-    "dist:mac": "npm run build && electron-builder --mac --arm64 --publish never"
+    "prepare:packaging": "node scripts/prepare-node-gyp-tar8.mjs",
+    "dist:win": "npm run prepare:packaging && npm run build && electron-builder --win --publish never",
+    "dist:linux": "npm run prepare:packaging && npm run build && electron-builder --linux --publish never",
+    "dist:mac": "npm run prepare:packaging && npm run build && electron-builder --mac --arm64 --publish never"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -118,5 +119,13 @@
   },
   "dependencies": {
     "pixi.js": "8.20.1"
+  },
+  "overrides": {
+    "app-builder-lib": {
+      "tar": "8.1.0"
+    },
+    "node-gyp": {
+      "tar": "8.1.0"
+    }
   }
 }

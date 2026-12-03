@@ -17,12 +17,17 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 mit PR #55 abgeschlossen. 3.3 in Arbeit, begrenzte Suche beim Stationsantritt nach Rot-Grün-Nachweis integriert. Das Stationspanel zeigt eine bestätigte Personalzonen-Sperre auf Deutsch und Englisch. Die weiteren Ursachen bleiben in FR-043. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für Electron ist nach ADR-056 umgesetzt; der Runner-Nachweis steht aus.
+Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalfluss belastbar und Personenmodul insgesamt vorläufig. Blocker #002 gelöst. 3.11 mit PR #55 abgeschlossen. 3.3 in Arbeit, begrenzte Suche beim Stationsantritt nach Rot-Grün-Nachweis integriert. Das Stationspanel zeigt eine bestätigte Personalzonen-Sperre auf Deutsch und Englisch. Die weiteren Ursachen bleiben in FR-043. Die QoL-Kriterien stehen in den bestehenden Fahrplanschritten, die CI-Vorbereitung für Electron ist nach ADR-057 auf allen drei Runnern bestätigt. Der npm-Audit-Fix aus ADR-056 wird mit diesem Stand zusammen geprüft.
 
 ---
 
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
+
+### 2026-12-03 11:00 (Europe/Berlin) – [ADR-ANGELEGT] – npm-Audit in PR #59
+
+- **Entscheidung:** [ADR-056](decisions/ADR-056.md), gezielter Build-Adapter ohne Audit-Ausnahme. Freigabe und Plattformnachweis liegen vor.
+- **Nächster Schritt:** Pflichtchecks für #59 auf aktuellem Kopf prüfen, dann #58 auf `main` nachziehen. Keine Delegation; Laufzeitmodell unbestimmbar.
 
 ### 2026-12-03 03:09 (Europe/Berlin) – [SESSIONENDE] – Electron-Vorbereitung in PR #58
 
@@ -32,12 +37,12 @@ Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalflus
 
 ### 2026-12-03 03:09 (Europe/Berlin) – [ADR-ANGELEGT] – Electron-Vorbereitung
 
-- **Entscheidung:** [ADR-056](decisions/ADR-056.md), reaktiver CI-Nachtrag mit Reflexion nach Regel-009.
+- **Entscheidung:** [ADR-057](decisions/ADR-057.md), reaktiver CI-Nachtrag mit Reflexion nach Regel-009.
 
 ### 2026-12-03 02:08 (UTC) – [SESSIONSTART] – Electron-Download im CI vorbereiten
 
 - **Stand-Prüfung:** Sauberer Checkout auf `36ab47d`, `feat/3-3-personalzonen-diagnose` entspricht dem Remote-Branch. `main` auf `0f8ba37`, PR #58 offen. Laufzeitmodell und Kontextgröße unbestimmbar, keine Delegation.
-- **Freigabe:** Der Projektinhaber genehmigte den Q.10-Patch für PR #58. Entscheidung und Diagnose: ADR-056. Kein Merge.
+- **Freigabe:** Der Projektinhaber genehmigte den Q.10-Patch für PR #58. Entscheidung und Diagnose: ADR-057. Kein Merge.
 - **Rotsignal:** Der Windows-Rauchtest überschreitet beim ersten Electron-Download das Testlimit. Der Positivlauf muss Vorbereitung und Rauchtest getrennt bestehen.
 
 ### 2026-11-30 16:39 – [SESSIONENDE] – Erster Diagnosefall in FR-043
