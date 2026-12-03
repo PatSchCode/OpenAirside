@@ -128,6 +128,7 @@
         "ui.terminal.station": "{name}: {waiting} wartend (davon {backlog} vor der Linie); längste Wartezeit {wait} s; Bedienung {service} s/Person.",
         "ui.terminal.blocked": "Weg blockiert – Stationszugang prüfen.",
         "ui.terminal.staffZone": "Personalzone blockiert den Weg.",
+        "ui.terminal.noWalkingRoute": "Keine durchgehende Fußverbindung.",
         "ui.terminal.disconnected": "Kern nicht verbunden. Bitte erneut versuchen.",
         "ui.terminal.checkIn": "Check-in",
         "ui.terminal.security": "Sicherheitskontrolle",
