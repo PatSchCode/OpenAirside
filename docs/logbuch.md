@@ -24,6 +24,14 @@ Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalflus
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
 
+### 2026-12-11 18:38 (Europe/Berlin) – [SESSIONENDE] – Bodenmarkierungen und Wartezeiten
+
+- **Dauer und Ergebnis:** Rund 32 Minuten. Nach Freigabe Variante A und Datenmodell nach ADR-059 umgesetzt; Spielstandformat 7, Bauaufträge und erhaltene Bodenkosten. Zusätzlich hebt das Stationspanel längste aktuelle Wartezeiten einschließlich Gleichstand hervor.
+- **Nachweise:** Commit `5df33b6` und Folgecommit `c1f004e` auf PR #62. Der Markierungsstand bestand CI und Security auf Linux, Windows und macOS. Für den Folgecommit laufen CI und Security; die Paneltests und Pre-Commit bestanden lokal. FR-017: 3.313 ms Feldaufbau, 1,132 ms p99 auf zwei vCPU, keine Übernahme im Messfenster. Lokaler Electron-Start ohne erreichbaren X-Server nicht möglich; die CI-Rauchtests des Markierungsstands bestanden.
+- **Offen/nächster Schritt:** 3.3 bleibt in Arbeit. Für Herkunfts- und Ziel-Overlays liegt eine [Entscheidungsvorlage](research/3.3-strom-overlays-vorlage.md) vor: Herkunft fehlt im aktuellen Personenmodell; Datenmodell und Spielstandänderungen benötigen Freigabe. Engpassursachen und Vergleich vor/nach Umbau sind ebenfalls offen. Ergebnis der CI für den Folgecommit abwarten.
+- **Audit und Konsistenz:** Produktionsaudit ohne Befund; Audit-Grenze hoch besteht, 21 mittelgradige transitive Entwicklungshinweise ohne verfügbare npm-Korrektur. README, Verträge und Reaktiv-Quote geprüft; keine neuen Installationsschritte. Ablaufdaten-Register ohne neue Änderung geprüft.
+- **Bilanz:** gpt-6.1-terra laut Laufzeitkontext, Projekt-Modellklasse unbestimmbar, keine Delegation; Kontextgröße unbestimmbar. Dokumentationscommit und CI werden nach diesem Eintrag geprüft.
+
 ### 2026-12-11 18:06 (Europe/Berlin) – [SESSIONSTART] – Separate Bodenmarkierungen in 3.3
 
 - **Stand-Prüfung:** `2b70bf7` auf `feat/3-3-zonenregel-diagnose`, sauber und auf PR #62; Security und die abgeschlossenen CI-Jobs grün, Windows-Rauchtest zuletzt noch laufend.
