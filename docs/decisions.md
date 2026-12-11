@@ -15,7 +15,6 @@ Die 30 jüngsten ADRs stehen hier; [vollständige Übersicht](archiv/decisions-u
 
 | ADR | Datum | Status | Klassifikation | Themen | Kategorie | Kurztitel |
 |---|---|---|---|---|---|---|
-| 028 | 2026-10-19 | Aktiv | REAKTIV | SCHNITTSTELLE | API-Verträge | Vorschaubilder der Spielstand-Liste über `saves.preview` |
 | 029 | 2026-10-19 | Aktiv | REAKTIV | SCHNITTSTELLE | API-Verträge | `onCoreExit` meldet, ob die Plattform den Kern neu startet |
 | 030 | 2026-10-19 | Aktiv | REAKTIV | SCHNITTSTELLE, SECURITY | API-Verträge, Sicherheit | Obergrenzen des Spielstands auf 512 MB gesenkt |
 | 031 | 2026-10-19 | Aktiv | REAKTIV | SCHNITTSTELLE, MODUL | API-Verträge, Architektur | Sprachpakete erreichen die Oberfläche über `lang.*` in S-6 |
@@ -45,10 +44,11 @@ Die 30 jüngsten ADRs stehen hier; [vollständige Übersicht](archiv/decisions-u
 | 055 | 2026-11-30 | Aktiv | REAKTIV | DEPLOYMENT | Startverhalten, Linux-E2E | WebGL2 beim Start verlangen und unter Linux per Software prüfen |
 | 056 | 2026-12-03 | Aktiv nach PR #59 | REAKTIV | SECURITY, DEPLOYMENT | Build/CI | npm-Audit mit begrenztem tar-8-Adapter beheben |
 | 057 | 2026-12-03 | Aktiv | REAKTIV | DEPLOYMENT | Build/CI | Electron-Binärdatei vor dem CI-Rauchtest installieren |
+| 058 | 2026-12-11 | Lokal geprüft, CI offen | REAKTIV | SECURITY, STACK | Sicherheit | serde_json gegen bekannte Sicherheitslücken aktualisieren |
 
 ### Reaktiv-Quote
 
-- **Aktueller Wert:** 5 / 10 über ADR-048 bis ADR-057 (ADR-051, ADR-054, ADR-055, ADR-056, ADR-057), 50 % – **über dem Schwellenwert**; gesamt 24 / 57. [Reflexion zur Electron-Vorbereitung](decisions/ADR-057.md). [Reflexion zum npm-Audit](decisions/ADR-056.md). Neue [Reflexion vor Code zu ADR-054](research/3.2-ursachenanalyse.md), zusätzlich gelten die begrenzte ADR-051-Reflexion und Handler-Integrationsmaßnahme aus ADR-052 weiter.
+- **Aktueller Wert:** 6 / 10 über ADR-049 bis ADR-058 (ADR-051, ADR-054 bis ADR-058), 60 % – **über dem Schwellenwert**; gesamt 25 / 58. [Reflexion zum Sicherheitsupdate](decisions/ADR-058.md), [Reflexion zur Electron-Vorbereitung](decisions/ADR-057.md), [Reflexion zum npm-Audit](decisions/ADR-056.md) und [Reflexion zu ADR-054](research/3.2-ursachenanalyse.md).
 - **Schwellenwert (in `project-context.md` festgelegt):** maximal 20 % über die letzten 10 ADRs
 - **Bei Überschreitung:** Regel-009 anwenden: bekanntes Muster mit bestehender Reflexion verknüpfen; bei neuem Muster sofort STOPP und Reflexion. Die Quote zählt die festgehaltenen Klassifikationen; keine stille Umklassifikation älterer ADRs.
 
@@ -154,6 +154,7 @@ Seit 2026-10-13 liegt jeder ADR als eigene Datei in `docs/decisions/` (ADR-001: 
 - [ADR-055: WebGL2 beim Start verlangen und unter Linux per Software prüfen](decisions/ADR-055.md)
 - [ADR-056: npm-Audit mit begrenztem tar-8-Adapter beheben](decisions/ADR-056.md)
 - [ADR-057: Electron-Binärdatei vor dem CI-Rauchtest installieren](decisions/ADR-057.md)
+- [ADR-058: serde_json gegen bekannte Sicherheitslücken aktualisieren](decisions/ADR-058.md)
 
 ---
 

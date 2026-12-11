@@ -24,6 +24,20 @@ Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalflus
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
 
+### 2026-12-11 03:20 (Europe/Berlin) – [SESSIONENDE] – serde_json Sicherheitsupdate
+
+- **Ergebnis:** `serde_json` von 1.0.151 auf 1.0.157 aktualisiert; keine weiteren Lockdatei-Versionen geändert. Entscheidung und bekannte Reflexion in ADR-058.
+- **Nachweise:** `cargo test --workspace --locked`, `cargo deny check` und `pre-commit run --all-files --show-diff-on-failure` lokal grün. Cargo-deny meldet weiterhin zurückgezogene Versionen von `pin-project-lite`, `serde`, `serde_core` und `serde_derive` als Warnungen.
+- **Offen:** Plattformübergreifende CI auf dem Änderungsstand; Q.1 bleibt offen. Nächster fachlicher Schritt bleibt 3.3. README und Reifegrade ohne Änderung; Ablaufdaten-Register ohne neue Änderung geprüft.
+- **Bilanz:** gpt-6.1-terra laut Laufzeitkontext, Projekt-Modellklasse unbestimmbar, keine Delegation; Kontextgröße unbestimmbar. Commit und CI bei Abschluss gesondert prüfen.
+
+### 2026-12-11 03:13 (Europe/Berlin) – [SESSIONSTART] – serde_json Sicherheitsupdate
+
+- **Stand-Prüfung:** `c4adc7a` auf `work`, sauber nach Fast-Forward auf `origin/main`; keine offenen PRs. CI und Security auf main wegen drei serde_json-Advisories rot.
+- **Auftrag:** Projektinhaber genehmigt das vorgeschlagene gezielte Update auf eine korrigierte Version und anschließende Prüfungen.
+- **Testsignal:** Cargo-Audit meldet die drei Advisories vor dem Update und nach erfolgreichem Update nicht mehr; Rust-Tests prüfen die Integration, keine Aussage über alle denkbaren Eingaben.
+- **Modell:** gpt-6.1-terra laut Laufzeitkontext; Projektklasse der Modellzuordnung unbestimmbar, keine Delegation.
+
 ### 2026-12-03 11:00 (Europe/Berlin) – [ADR-ANGELEGT] – npm-Audit in PR #59
 
 - **Entscheidung:** [ADR-056](decisions/ADR-056.md), gezielter Build-Adapter ohne Audit-Ausnahme. Freigabe und Plattformnachweis liegen vor.
