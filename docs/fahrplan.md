@@ -14,7 +14,7 @@
 - **Zuletzt abgeschlossen:** 3.11 `[ERLEDIGT]`. [Messung und Empfehlung](../spikes/3.11-suche-feinwege/README.md) sind mit PR #55 in `main`.
 - **Aktiver Schritt:** 3.3 `[IN ARBEIT]`. Der Check-in-Test ist mit begrenzter Suche grün (40 Takte mit Markierung, 55 ohne). Das Stationspanel unterscheidet eine bestätigte Personalzonen-Sperre von einem baulich unterbrochenen Fußweg.
 - **Nächster Schritt:** In FR-043 die land-/luftseitige Zonenregel als eigene Sperrursache erkennen, ohne einen legalen Weg über die Kontrolle als gesperrt zu melden. Feinwege, platzierbare Hinweise und Strom-Overlays folgen in 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
-- **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 5 / 10 über ADR-048 bis ADR-057; Reflexionen zu npm-Audit und Electron-Vorbereitung in ADR-056 und ADR-057.
+- **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 6 / 10 über ADR-049 bis ADR-058; Sicherheitsupdate und Reflexion in ADR-058.
 
 <!-- ANCHOR:phasen-typen -->
 ## Phasen-Typen
@@ -619,6 +619,12 @@ Laufs war nur wegen des separaten npm-Audits rot (siehe ADR-056).
 [tar-8-Adapter](decisions/ADR-056.md) aus PR #59. Die separate Paketmatrix
 ist auf drei Plattformen grün. Adapter und Overrides erst entfernen, wenn
 beide Upstream-Pfade gepatchtes `tar` nativ unterstützen; dann erneut prüfen.
+
+**Sicherheitsnachtrag (2026-12-11):** `serde_json` wird nach ADR-058 auf
+1.0.157 angehoben, um drei Rust-Advisories zu beheben. Rust-Workspace-Tests,
+Pre-Commit und `cargo deny check` bestanden lokal. CI-Nachweise stehen noch
+aus; Q.1 bleibt offen. Cargo-deny warnt weiter vor zurückgezogenen Versionen
+von `pin-project-lite` und `serde`/`serde_core`/`serde_derive`.
 
 #### Q.4: Audit-Advisories vom 2026-10-25 beheben (undici, fast-uri, Electron)
 

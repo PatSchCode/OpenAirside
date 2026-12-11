@@ -27,7 +27,7 @@ rayon = "=1.12.0"
 ts-rs = "=12.0.1"
 # Bridge: conversion JS ↔ Rust with napi `serde-json` (ADR-024, verified 2026-10-14);
 # core: data pack loader (ADR-025).
-serde_json = "=1.0.151"
+serde_json = "=1.0.157"
 # Data pack loader (ADR-025, verified 2026-10-18): JSON path in errors, versions and ranges.
 serde_path_to_error = "=0.1.20"
 semver = "=1.0.28"
