@@ -646,15 +646,23 @@ pub(super) fn points(
                 cell(b, s, build).unwrap(),
             )
         } else if p.phase == Phase::Approach {
-            if out.path_block_reason.is_none()
+            if out.path_block_reason != Some(PathBlockReason::StaffZone)
                 && let Some(fields) = fields
-                && fields.blocked_by_staff_zone(p.target, p.pos())
+                && let Some(reason) = if fields.blocked_by_staff_zone(p.target, p.pos()) {
+                    Some(PathBlockReason::StaffZone)
+                } else if out.path_block_reason.is_none()
+                    && fields.passenger_walkway_disconnected(p.target, p.pos())
+                {
+                    Some(PathBlockReason::Disconnected)
+                } else {
+                    None
+                }
                 && *current_grid
                     .get_or_insert_with(|| build.grid().matches_walkability(&fields.source().grid))
                 && fields.source().targets.get(usize::from(p.target))
                     == build.targets().get(usize::from(p.target))
             {
-                out.path_block_reason = Some(PathBlockReason::StaffZone);
+                out.path_block_reason = Some(reason);
             }
             out.path_block_reason.is_some() || approach_blocked(p, build)
         } else {

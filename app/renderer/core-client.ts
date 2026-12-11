@@ -125,7 +125,9 @@ function isTerminalStations(value: unknown): value is TerminalStationPoint[] {
         station.maxWaitingTicks <= 0xffffffff &&
         typeof station.blocked === "boolean" &&
         (station.pathBlockReason === undefined ||
-          (station.pathBlockReason === "staffZone" && station.blocked)) &&
+          (station.blocked &&
+            (station.pathBlockReason === "staffZone" ||
+              station.pathBlockReason === "disconnected"))) &&
         isRecord(station.serviceCell) &&
         isCount(station.serviceCell.x) &&
         station.serviceCell.x <= 65535 &&

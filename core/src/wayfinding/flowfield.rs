@@ -377,6 +377,37 @@ fn staff_zone_blocked_cells(topo: &Topology, dir: &[u8], rules: Rules) -> Option
     found.then_some(extra)
 }
 
+/// Label the physically connected passenger walkways, independent of zone
+/// access. A legal diagonal always has a two-step orthogonal alternative
+/// when zone rules are ignored, so only orthogonal steps and stairs matter.
+fn passenger_components(topo: &Topology) -> Vec<u32> {
+    let rules = AccessProfile::Passenger.rules();
+    let mut components = vec![NONE; topo.cell_count()];
+    let mut pending = Vec::new();
+    for seed in 0..topo.cell_count() as u32 {
+        if components[seed as usize] != NONE || !topo.walkable(seed, rules) {
+            continue;
+        }
+        components[seed as usize] = seed;
+        pending.push(seed);
+        while let Some(c) = pending.pop() {
+            let planar = [0, 2, 4, 6].map(|d| topo.neighbour(c, d));
+            let stairs = if Rules::has_stairs(topo.flags[c as usize]) {
+                [topo.vertical(c, UP), topo.vertical(c, DOWN)]
+            } else {
+                [None, None]
+            };
+            for next in planar.into_iter().chain(stairs).flatten() {
+                if components[next as usize] == NONE && topo.walkable(next, rules) {
+                    components[next as usize] = seed;
+                    pending.push(next);
+                }
+            }
+        }
+    }
+    components
+}
+
 /// All flow fields for one grid state, immutable once built.
 pub struct FieldSet {
     revision: u32,
@@ -389,6 +420,8 @@ pub struct FieldSet {
     unreachable: Vec<u32>,
     /// Derived reachability evidence, present only for affected passenger fields.
     staff_zone_blocks: Vec<Option<Vec<u64>>>,
+    /// One shared label per cell, independent of the number of passenger targets.
+    passenger_components: Vec<u32>,
     /// Counts the set in a [`super::gauge::Gauge`] while it lives (ADR-041).
     token: Option<Token>,
 }
@@ -459,6 +492,16 @@ impl FieldSet {
                     },
                 );
         }
+        let passenger_components = if input
+            .targets
+            .iter()
+            .zip(&unreachable)
+            .any(|(t, &count)| t.profile == AccessProfile::Passenger && count > 0)
+        {
+            passenger_components(&topo)
+        } else {
+            Vec::new()
+        };
         Self {
             revision,
             source: input.clone(),
@@ -467,6 +510,7 @@ impl FieldSet {
             data,
             unreachable,
             staff_zone_blocks,
+            passenger_components,
             token: None,
         }
     }
@@ -508,10 +552,11 @@ impl FieldSet {
         self.topo.cell_count()
     }
 
-    /// Memory of the direction bytes and the derived diagnosis bitsets.
+    /// Memory of the direction bytes and the derived diagnosis tables.
     #[must_use]
     pub fn bytes(&self) -> usize {
         self.data.len()
+            + std::mem::size_of_val(self.passenger_components.as_slice())
             + self
                 .staff_zone_blocks
                 .iter()
@@ -538,6 +583,35 @@ impl FieldSet {
             let index = index as usize;
             blocked[index / 64] & (1 << (index % 64)) != 0
         })
+    }
+
+    /// True only when both the passenger and at least one valid target cell
+    /// stand on walkways, but none of those target cells share its component.
+    pub(crate) fn passenger_walkway_disconnected(&self, target: u8, pos: CellPos) -> bool {
+        let Some(target) = self.source.targets.get(usize::from(target)) else {
+            return false;
+        };
+        if target.profile != AccessProfile::Passenger {
+            return false;
+        }
+        let component = |pos| {
+            let index = self.topo.index_of(pos)? as usize;
+            self.passenger_components
+                .get(index)
+                .copied()
+                .filter(|&id| id != NONE)
+        };
+        let Some(start) = component(pos) else {
+            return false;
+        };
+        let mut valid_target = false;
+        for id in target.cells.iter().filter_map(|&seed| component(seed)) {
+            if id == start {
+                return false;
+            }
+            valid_target = true;
+        }
+        valid_target
     }
 
     /// Direction byte for `pos` towards `target`: 0 … 7 planar, [`UP`],
@@ -901,7 +975,8 @@ mod tests {
         let set = compute(&grid, vec![Target::passengers(vec![pos(100, 100, 0)])], 2);
         // Blocks x = 3 and 4 (cells 96 … 159) on two floors → 4 blocks.
         assert_eq!(set.cells(), 4 * BLOCK_CELLS);
-        assert_eq!(set.bytes(), set.cells());
+        // One direction byte and one shared diagnostic label per stored cell.
+        assert_eq!(set.bytes(), set.cells() * (1 + std::mem::size_of::<u32>()));
         assert_eq!(set.targets(), 1);
         assert_eq!(set.dir(0, pos(100, 100, 0)), ARRIVED);
         assert_eq!(set.dir(0, pos(139, 100, 0)), 4, "walk west");
@@ -1022,6 +1097,7 @@ mod tests {
         // Back to the hall is blocked: airside → landside needs an exit.
         assert_eq!(set.path_cost(1, pos(45, 2, 1)), None);
         assert_eq!(set.dir(1, pos(31, 2, 0)), UNREACHABLE);
+        assert!(!set.passenger_walkway_disconnected(1, pos(45, 2, 1)));
         // Stairs step helper.
         assert_eq!(set.step_target(0, pos(40, 2, 0), UP), Some(pos(40, 2, 1)));
         assert_eq!(set.step_target(0, pos(40, 2, 1), DOWN), Some(pos(40, 2, 0)));
@@ -1029,6 +1105,21 @@ mod tests {
         assert_eq!(set.step_target(0, pos(5, 2, 0), UP), None);
         assert_eq!(set.step_target(0, pos(5, 2, 0), 200), None);
         assert_eq!(set.step_target(0, pos(5, 5, 0), 0), None);
+
+        // Removing the upper stairs disconnects the floors even with zones ignored.
+        grid.set(pos(40, 2, 1), Cell::floor(Zone::Airside)).unwrap();
+        let set = compute(
+            &grid,
+            vec![
+                Target::passengers(vec![pos(49, 2, 1)]),
+                Target::passengers(vec![pos(49, 2, 1), pos(0, 2, 0)]),
+                Target::passengers(vec![pos(60, 2, 1)]),
+            ],
+            2,
+        );
+        assert!(set.passenger_walkway_disconnected(0, pos(5, 2, 0)));
+        assert!(!set.passenger_walkway_disconnected(1, pos(5, 2, 0)));
+        assert!(!set.passenger_walkway_disconnected(2, pos(5, 2, 0)));
     }
 
     #[test]

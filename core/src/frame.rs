@@ -151,6 +151,7 @@ pub struct PersonPoint {
 #[serde(rename_all = "camelCase")]
 pub enum PathBlockReason {
     StaffZone,
+    Disconnected,
 }
 
 /// Station telemetry of the captured frame, used by S-7 and terminal

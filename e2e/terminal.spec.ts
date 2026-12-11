@@ -345,6 +345,21 @@ for (const language of ["de", "en"]) {
           )
           .toEqual([false, false, false, false, false, false]);
       }
+      // The restarted small terminal on the default 2048² map spans
+      // y=1016…1031. Column 1010 is between the spawn and check-in entry.
+      const input = window.locator("#console-input");
+      const wall = async (mode: "on" | "off"): Promise<void> => {
+        await input.fill(`walls 0 1010 1016 1011 1032 ${mode}`);
+        await input.press("Enter");
+      };
+      const checkIn = terminal.getByRole("listitem").filter({ hasText: /Check-in:/ });
+      const diagnosis = de ? "Keine durchgehende Fußverbindung." : "No continuous walking route.";
+      await wall("on");
+      await resume.click();
+      await expect(checkIn).toContainText(diagnosis);
+      await wall("off");
+      await expect(checkIn).not.toContainText(diagnosis);
+      await expect(checkIn).not.toContainText(de ? "Weg blockiert" : "Route blocked");
       expect([...pageErrors]).toEqual([]);
     } catch (error) {
       const window = await app.firstWindow();

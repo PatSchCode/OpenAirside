@@ -82,7 +82,7 @@ function setup() {
 }
 
 describe("terminal lesson (3.2)", () => {
-  it("names a confirmed staff-zone blockage and clears it when the route reopens", () => {
+  it("names both confirmed route blockages and clears the message when the route reopens", () => {
     const doc = { createElement: (tag: string) => new Element(tag) } as unknown as Document;
     const box = new Element("aside");
     const i18n = new Localizer("de");
@@ -98,9 +98,17 @@ describe("terminal lesson (3.2)", () => {
     expect(box.text).toContain("Personalzone blockiert den Weg.");
     i18n.use("en", BUNDLED.get("en") ?? new Map());
     expect(box.text).toContain("Staff-only area blocks the route.");
+    checkIn.pathBlockReason = "disconnected";
+    panel.lesson.snapshot(1, points);
+    expect(box.text).toContain("No continuous walking route.");
+    expect(box.text).not.toContain("Staff-only area blocks the route.");
+    i18n.use("de", BUNDLED.get("de") ?? new Map());
+    expect(box.text).toContain("Keine durchgehende Fußverbindung.");
+    i18n.use("en", BUNDLED.get("en") ?? new Map());
     delete checkIn.pathBlockReason;
     panel.lesson.snapshot(1, points);
     expect(box.text).toContain("Route blocked – check station access.");
+    expect(box.text).not.toContain("No continuous walking route.");
     expect(box.text).not.toContain("Staff-only area blocks the route.");
     checkIn.blocked = false;
     panel.lesson.snapshot(1, points);
