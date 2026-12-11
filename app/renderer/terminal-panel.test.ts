@@ -109,6 +109,11 @@ describe("terminal lesson (3.2)", () => {
     expect(box.text).toContain("Zonenregel blockiert den Weg.");
     i18n.use("en", BUNDLED.get("en") ?? new Map());
     expect(box.text).toContain("Zone access rules block the route.");
+    checkIn.pathBlockReason = "missingStation";
+    panel.lesson.snapshot(1, points);
+    expect(box.text).toContain("A required station is missing.");
+    i18n.use("de", BUNDLED.get("de") ?? new Map());
+    expect(box.text).toContain("Eine benötigte Station fehlt.");
     i18n.use("en", BUNDLED.get("en") ?? new Map());
     delete checkIn.pathBlockReason;
     panel.lesson.snapshot(1, points);

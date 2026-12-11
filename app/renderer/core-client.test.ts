@@ -265,7 +265,7 @@ describe("CoreClient", () => {
     ];
     client.handle({ type: "queryResult", session: 1, id: 7, terminalStations });
     expect(handlers.queryResult).toHaveBeenLastCalledWith(7, { terminalStations });
-    for (const pathBlockReason of ["staffZone", "zoneRule", "disconnected"]) {
+    for (const pathBlockReason of ["staffZone", "zoneRule", "disconnected", "missingStation"]) {
       const withReason = [{ ...terminalStations[0], blocked: true, pathBlockReason }];
       client.handle({ type: "queryResult", session: 1, id: 7, terminalStations: withReason });
       expect(handlers.queryResult).toHaveBeenLastCalledWith(7, { terminalStations: withReason });
@@ -280,6 +280,7 @@ describe("CoreClient", () => {
       { serviceCell: { x: 5, y: 6, floor: 3 } },
       { pathBlockReason: "staffZone" },
       { pathBlockReason: "zoneRule" },
+      { pathBlockReason: "missingStation" },
       { pathBlockReason: "disconnected" },
       { blocked: true, pathBlockReason: "unknown" },
     ]) {

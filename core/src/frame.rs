@@ -153,6 +153,7 @@ pub enum PathBlockReason {
     StaffZone,
     ZoneRule,
     Disconnected,
+    MissingStation,
 }
 
 /// Station telemetry of the captured frame, used by S-7 and terminal

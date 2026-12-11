@@ -24,6 +24,21 @@ Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalflus
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
 
+### 2026-12-11 18:00 (Europe/Berlin) – [SESSIONENDE] – Fehlende Station in 3.3
+
+- **Ergebnis:** Das Stationspanel meldet eine fehlende Station in der verbleibenden Passagierfolge auf Deutsch und Englisch. Mehrfache Stationen allein erhalten keine fälschliche Fehlend-Diagnose; bestätigte Wegeursachen behalten Vorrang. Der Test erzeugt die Stationsfolge im Kern; ein grafisches Werkzeug zum Entfernen von Stationen ist damit nicht nachgewiesen.
+- **Nachweise:** Ausgangsstand `d09d597`: `cargo test -p openairside-core --locked --lib missing_station_is_reported_without_mislabeling_ambiguous_routes` meldete `null` statt `missingStation`. Nach Umsetzung gezielter Test, vollständige Rust-Suite, 28 Renderer-Tests, Typprüfung und Pre-Commit grün. Erster Pre-Commit-Lauf erkannte parallel geänderte Dateien; die Wiederholung ohne Änderungen bestand.
+- **Leistung:** FR-017 auf zwei vCPU, je ein Simulations- und Hintergrundthread: 3.163 ms Feldaufbau, 1,453 ms p99, keine Feldübernahme im Messfenster; beide Grenzen eingehalten.
+- **Offen:** 3.3 bleibt in Arbeit; zusätzliche Ursachen, Feinwege, platzierbare Hinweise und Overlays. PR #62 muss mit diesem Folgecommit erneut in CI geprüft werden. Keine Quick-Start-Änderung; Ablaufdaten-Register ohne neue Änderung geprüft.
+- **Bilanz:** gpt-6.1-terra laut Laufzeitkontext, Projekt-Modellklasse unbestimmbar, keine Delegation; Kontextgröße unbestimmbar. Commit und CI bei Abschluss gesondert prüfen.
+
+### 2026-12-11 17:52 (Europe/Berlin) – [SESSIONSTART] – Fehlende Station in 3.3
+
+- **Stand-Prüfung:** `d09d597` auf `feat/3-3-zonenregel-diagnose`, sauber und auf PR #62 gepusht; CI und Security grün, Merge noch offen.
+- **Testsignal:** Rot, wenn eine fehlende erforderliche Station nur allgemein als gesperrt erscheint; Grün verlangt eine konkrete Diagnose und unterscheidet fehlende von mehrfach vorhandenen Stationen. Gültige Stationsfolgen bleiben ohne diese Meldung.
+- **Vertrag:** S-7 um einen optionalen Diagnosewert nach Regel-008 ergänzen; keine Änderung von Spielstand oder Ablaufregeln.
+- **Modell:** gpt-6.1-terra laut Laufzeitkontext; Projekt-Modellklasse unbestimmbar, keine Delegation.
+
 ### 2026-12-11 17:42 (Europe/Berlin) – [SESSIONENDE] – Zonenregel in 3.3
 
 - **Ergebnis:** Diagnosen für die gerichtete Land-/Luftseitenregel werden im Stationspanel auf Deutsch und Englisch angezeigt; alte Rasterstände, Personalzone und bauliche Trennung bleiben getrennt. S-7 ist additiv dokumentiert, Spielstand und Bewegungsregeln bleiben unverändert.

@@ -7,6 +7,7 @@ Noch keine veröffentlichte Version. Der Projektstand ist v0.0.0.
 ### Neu
 
 - Das Terminalpanel erklärt eine Sperre durch die land-/luftseitige Zonenregel (3.3, FR-043).
+- Das Terminalpanel meldet eine fehlende Station in der verbleibenden Passagierroute (3.3, FR-043).
 - Das Terminalpanel meldet auf Deutsch und Englisch, wenn der Zugang durch eine Personalzone den Weg zu einer Station blockiert (3.3, FR-043).
 - Das Terminalpanel unterscheidet einen baulich unterbrochenen Fußweg von einer Zugangssperre (3.3, FR-043).
 

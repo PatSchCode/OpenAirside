@@ -299,6 +299,7 @@ S-7 `terminalStations` liefert aus demselben abgeschlossenen Tick-Snapshot je St
 
 | Datum | Schnittstelle | Ergänzung | Schritt | Grundlage |
 |---|---|---|---|---|
+| 2026-12-11 | S-7 | `terminalStations.pathBlockReason` kennt `"missingStation"`, wenn in der verbleibenden Stationsfolge mindestens eine erforderliche Station fehlt; Mehrdeutigkeit allein ist kein Fehlen. Andere Diagnosewerte behalten Vorrang. | 3.3, FR-043 | Regel-008 |
 | 2026-12-11 | S-7 | `terminalStations.pathBlockReason` kennt `"zoneRule"`, wenn allein das Aufheben der Richtungsregeln für Land-/Luftseite die Anreise ermöglichen würde. Die bestehenden Werte und die Gültigkeitsprüfung bleiben bestehen. | 3.3, FR-043 | Regel-008 |
 | 2026-12-03 | S-7 | `terminalStations.pathBlockReason` kennt zusätzlich `"disconnected"` für eine bestätigte baulich unterbrochene Fußverbindung. `"staffZone"`, `blocked` und die Prüfung auf ein zum aktuellen Raster und Ziel passendes Ergebnis bleiben bestehen. | 3.3, FR-043 | Regel-008 |
 | 2026-11-30 | S-7 | `terminalStations` ergänzt `pathBlockReason?: "staffZone"`, wenn mindestens eine Anreise an der Station wegen einer Personalzone unerreichbar ist und der Nachweis zum aktuellen Raster und Ziel passt. `blocked` bleibt bestehen. | 3.3, FR-043 | Regel-008 |

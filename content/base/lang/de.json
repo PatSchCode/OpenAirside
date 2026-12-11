@@ -129,6 +129,7 @@
         "ui.terminal.blocked": "Weg blockiert – Stationszugang prüfen.",
         "ui.terminal.staffZone": "Personalzone blockiert den Weg.",
         "ui.terminal.zoneRule": "Zonenregel blockiert den Weg.",
+        "ui.terminal.missingStation": "Eine benötigte Station fehlt.",
         "ui.terminal.noWalkingRoute": "Keine durchgehende Fußverbindung.",
         "ui.terminal.disconnected": "Kern nicht verbunden. Bitte erneut versuchen.",
         "ui.terminal.checkIn": "Check-in",

@@ -672,6 +672,15 @@ pub(super) fn points(
         } else {
             false
         };
+        if out.path_block_reason.is_none()
+            && route_index(p.group, s.kind).is_some_and(|at| {
+                route(p.group)[at..]
+                    .iter()
+                    .any(|kind| counts[*kind as usize] == 0)
+            })
+        {
+            out.path_block_reason = Some(PathBlockReason::MissingStation);
+        }
     }
     points
 }

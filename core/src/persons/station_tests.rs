@@ -59,6 +59,56 @@ fn request() -> SaveRequest {
 }
 
 #[test]
+fn missing_station_is_reported_without_mislabeling_ambiguous_routes() {
+    let world = World::small_terminal(config(1).map, 0, 17).unwrap();
+    let original = world.build();
+    let mut build = Build::new(config(1).map);
+    let add = |build: &mut Build, index: usize| {
+        let station = &original.stations()[index];
+        let entry = original.targets()[usize::from(station.target)].cells[0];
+        build
+            .add_station(
+                station.kind,
+                entry,
+                station.queue_cells.clone(),
+                station.service_cell,
+                station.exit_cell,
+                station.service_ticks,
+            )
+            .unwrap()
+    };
+    let target = add(&mut build, 0);
+    let entry = build.targets()[usize::from(target)].cells[0];
+    let passenger = passenger(target, Phase::Approach, 0, entry);
+    let point = |build: &Build| {
+        serde_json::to_value(&station::points(&[passenger], build, &[], None)[0]).unwrap()
+    };
+    assert_eq!(point(&build)["pathBlockReason"], "missingStation");
+    assert_eq!(point(&build)["blocked"], true);
+    add(&mut build, 1);
+    assert_eq!(point(&build)["pathBlockReason"], "missingStation");
+    add(&mut build, 2);
+    assert!(point(&build).get("pathBlockReason").is_none());
+    let at = |x| CellPos { x, y: 1, floor: 0 };
+    build
+        .add_station(
+            crate::build::target::TerminalStationKind::Security,
+            at(1),
+            vec![at(2)],
+            at(3),
+            at(4),
+            10,
+        )
+        .unwrap();
+    let ambiguous = point(&build);
+    assert_eq!(ambiguous["blocked"], true);
+    assert!(
+        ambiguous.get("pathBlockReason").is_none(),
+        "duplicate station is not a missing station"
+    );
+}
+
+#[test]
 fn transitions_are_physical_and_telemetry_counts_every_waiter() {
     let pool = pool();
     let mut world = World::small_terminal(config(1).map, 80, 17).unwrap();

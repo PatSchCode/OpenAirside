@@ -129,6 +129,7 @@
         "ui.terminal.blocked": "Route blocked – check station access.",
         "ui.terminal.staffZone": "Staff-only area blocks the route.",
         "ui.terminal.zoneRule": "Zone access rules block the route.",
+        "ui.terminal.missingStation": "A required station is missing.",
         "ui.terminal.noWalkingRoute": "No continuous walking route.",
         "ui.terminal.disconnected": "Core disconnected. Please try again.",
         "ui.terminal.checkIn": "Check-in",
