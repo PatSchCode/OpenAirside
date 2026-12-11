@@ -50,7 +50,7 @@ impl Phase {
             _ => None,
         }
     }
-    fn waiting(self) -> bool {
+    pub(super) fn waiting(self) -> bool {
         matches!(self, Self::Backlog | Self::Queue { .. } | Self::ToService)
     }
 }
@@ -650,6 +650,10 @@ pub(super) fn points(
                 && let Some(fields) = fields
                 && let Some(reason) = if fields.blocked_by_staff_zone(p.target, p.pos()) {
                     Some(PathBlockReason::StaffZone)
+                } else if out.path_block_reason != Some(PathBlockReason::StaffZone)
+                    && fields.blocked_by_zone_rule(p.target, p.pos())
+                {
+                    Some(PathBlockReason::ZoneRule)
                 } else if out.path_block_reason.is_none()
                     && fields.passenger_walkway_disconnected(p.target, p.pos())
                 {
@@ -668,6 +672,15 @@ pub(super) fn points(
         } else {
             false
         };
+        if out.path_block_reason.is_none()
+            && route_index(p.group, s.kind).is_some_and(|at| {
+                route(p.group)[at..]
+                    .iter()
+                    .any(|kind| counts[*kind as usize] == 0)
+            })
+        {
+            out.path_block_reason = Some(PathBlockReason::MissingStation);
+        }
     }
     points
 }

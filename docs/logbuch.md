@@ -24,6 +24,78 @@ Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalflus
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
 
+### 2026-12-12 00:17 (Europe/Berlin) – [SESSIONENDE] – Stromdaten und Vergleich
+
+- **Ergebnis:** Freigegebene Option A nach ADR-060 umgesetzt: Personenherkunft, Migration echter Format-7-Dateien nach Format 8, begrenzte aggregierte S-7-Abfrage und textbasierter Vorher-/Nachher-Vergleich mit Herkunfts- und Zielfilter. Ein offener Markierungsauftrag bleibt beim Migrieren erhalten. Der grafische Overlay ist noch nicht eingebunden; Varianten liegen zur späteren Abnahme vor.
+- **Nachweise:** 550 TypeScript-Tests, 83,07 % Zeilen-Coverage gesamt; `flow-panel.ts` 93,05 %, `flow-analysis.ts` 97,36 %, Vergleich 100 %. Typprüfung, Lint, Build und gezielte Migrations-, Aggregations-, Port- und Vergleichstests grün. Vollständiger Rust-Lauf und CI werden nach diesem Eintrag geprüft; lokal ist kein X-Server für den Electron-Rauchtest erreichbar.
+- **Leistung:** 10.000 Personen: Snapshot Median 0,095 ms / p99 3,072 ms, Abfrage Median 0,027 ms / p99 0,074 ms. FR-017: 2.991 ms Feldaufbau und 1,123 ms p99 auf zwei vCPU, ohne Feldübernahme im Messfenster. `Person` 32 → 40 Byte; zusätzliche Snapshot-Eingabe 20 Byte pro Person, jeweils ohne Vektor- und weitere Zustandskosten.
+- **Offen/nächster Schritt:** 3.3 bleibt in Arbeit. Grafik für das Overlay auswählen und danach integrieren; weitere Engpassursachen und vollständige grafische Abnahme nachweisen. Projektinhaber hat den Merge angefordert; dafür den zugehörigen Commit und dessen CI prüfen.
+- **Bilanz:** Laufzeitmodell und Projekt-Modellklasse nicht verlässlich benannt; keine Delegation, Kontextgröße unbestimmbar. README, Verträge und Reaktiv-Quote geprüft; keine neuen Installationsschritte.
+
+### 2026-12-11 19:26 (Europe/Berlin) – [SESSIONSTART] – Strom-Overlays nach Option A
+
+- **Stand-Prüfung:** `4069a07` auf `feat/3-3-zonenregel-diagnose`, Arbeitsbaum sauber und identisch mit dem PR-Branch; `main` bei `8652653`, PR #62 zuletzt mit grüner CI und Security.
+- **Freigabe:** Projektinhaber genehmigt Option A der Vorlage: tatsächliche Herkunft speichern, Format 7 auf 8 mit unbekannter Herkunft migrieren, begrenzte aggregierte S-7-Abfrage und vergleichbare Ansichten. ADR-060 hält die Entscheidung vor Produktcode fest.
+- **Testsignal:** Rot, wenn eine echte Format-7-Datei nicht migriert, Herkunft erfunden wird oder neue Personen ihre Herkunft beim Rundlauf verlieren. Weitere Tests prüfen Aggregation, Filter, Grenzen und den Vergleich vor/nach Umbau. Leistung und plattformübergreifende CI sind Abschlussbedingungen.
+- **Teilnachweise:** Eine vor der Umstellung erzeugte echte Format-7-Datei mit 2.000 Personen migriert und speichert erneut als Format 8; alle migrierten Herkünfte bleiben auch beim erneuten Laden unbekannt. Neue Personen behalten unterschiedliche Startzellen und die Zustandsprüfsumme beim Rundlauf. Aggregierte Abfrage, Portübergabe und Vergleichslogik bestehen gezielte Tests; der vorherige Rotlauf meldete Format 7 statt 8 beziehungsweise eine nicht akzeptierte Flow-Abfrage.
+- **Messung:** Release-Probe auf zwei vCPU, 10.000 Personen und 4.096 Felder: Snapshot-Aufbau Median 0,095 ms / p99 3,072 ms, Abfrage Median 0,027 ms / p99 0,074 ms (50 Messungen nach 5 Aufwärmläufen). Gemessene Datensatzgrößen: Person 40 Byte, zusätzliche Snapshot-Eingabe 20 Byte je Person; ohne Vektor- und weitere Zustandskosten. FR-017 isoliert mit je einem Simulations- und Hintergrundthread: 2.991 ms Feldaufbau, 1,123 ms p99; keine Feldübernahme im Messfenster.
+- **Grafik:** Drei Entwürfe für die Stromdarstellung in 8, 16 und 32 Pixeln sowie einem Vorher-/Nachher-Ausschnitt geprüft; Quellen bestehen die Palette-/SVG-Prüfung. Auswahl und Freigabe der Spielgrafik stehen noch aus; die Entwürfe wurden nicht eingebunden.
+- **Weitere Gegenproben:** Ein auf `4069a07` erzeugter Format-7-Spielstand mit offenem Markierungsauftrag übersteht Migration, erneutes Speichern und Fertigstellung. Ein Terminal-Szenario zeigt bei gleichem Ausgangszustand 300 Takte nach Verbesserung 4.473 gegenüber 2.712 aggregierten Wartetakten; die Abfrage stimmt mit unabhängig ermittelten Stationswerten überein. Das vorhandene Zahlenpanel vergleicht dieselben Filter und Zeitpunkte; die grafische Überlagerung bleibt offen.
+- **Speichervergleich:** `Person` misst auf diesem Host in Format 7 32 Byte und in Format 8 40 Byte; die zusätzliche Snapshot-Eingabe misst 20 Byte pro Person. Tatsächlicher Gesamtverbrauch hängt von Puffern und Kapazitäten ab.
+- **Modell:** Laufzeitmodell und Projekt-Modellklasse nicht verlässlich benannt; keine Delegation.
+
+### 2026-12-11 18:38 (Europe/Berlin) – [SESSIONENDE] – Bodenmarkierungen und Wartezeiten
+
+- **Dauer und Ergebnis:** Rund 32 Minuten. Nach Freigabe Variante A und Datenmodell nach ADR-059 umgesetzt; Spielstandformat 7, Bauaufträge und erhaltene Bodenkosten. Zusätzlich hebt das Stationspanel längste aktuelle Wartezeiten einschließlich Gleichstand hervor.
+- **Nachweise:** Commit `5df33b6` und Folgecommit `c1f004e` auf PR #62. Der Markierungsstand bestand CI und Security auf Linux, Windows und macOS. Für den Folgecommit laufen CI und Security; die Paneltests und Pre-Commit bestanden lokal. FR-017: 3.313 ms Feldaufbau, 1,132 ms p99 auf zwei vCPU, keine Übernahme im Messfenster. Lokaler Electron-Start ohne erreichbaren X-Server nicht möglich; die CI-Rauchtests des Markierungsstands bestanden.
+- **Offen/nächster Schritt:** 3.3 bleibt in Arbeit. Für Herkunfts- und Ziel-Overlays liegt eine [Entscheidungsvorlage](research/3.3-strom-overlays-vorlage.md) vor: Herkunft fehlt im aktuellen Personenmodell; Datenmodell und Spielstandänderungen benötigen Freigabe. Engpassursachen und Vergleich vor/nach Umbau sind ebenfalls offen. Ergebnis der CI für den Folgecommit abwarten.
+- **Audit und Konsistenz:** Produktionsaudit ohne Befund; Audit-Grenze hoch besteht, 21 mittelgradige transitive Entwicklungshinweise ohne verfügbare npm-Korrektur. README, Verträge und Reaktiv-Quote geprüft; keine neuen Installationsschritte. Ablaufdaten-Register ohne neue Änderung geprüft.
+- **Bilanz:** gpt-6.1-terra laut Laufzeitkontext, Projekt-Modellklasse unbestimmbar, keine Delegation; Kontextgröße unbestimmbar. Dokumentationscommit und CI werden nach diesem Eintrag geprüft.
+
+### 2026-12-11 18:06 (Europe/Berlin) – [SESSIONSTART] – Separate Bodenmarkierungen in 3.3
+
+- **Stand-Prüfung:** `2b70bf7` auf `feat/3-3-zonenregel-diagnose`, sauber und auf PR #62; Security und die abgeschlossenen CI-Jobs grün, Windows-Rauchtest zuletzt noch laufend.
+- **Freigabe:** Projektinhaber genehmigt separate Markierungsschicht mit eigenem Bauauftrag und angepasstem Spielstandformat. ADR-059 dokumentiert den konkreten Vertrag vor der Umsetzung.
+- **Grafikfreigabe:** Projektinhaber wählt am 2026-12-11 Variante A: gelbe Linie für bevorzugte Wege, rotes Kreuz für Meiden und feines weißes Kreuz zum Entfernen; Varianten wurden in 8, 16 und 32 Pixeln und im gemeinsamen Bodenraster vorgelegt.
+- **Testsignal:** Rot, wenn eine Markierung vorhandenen Boden oder seine Kosten zerstört, vor Fertigstellung wirkt, nach Entfernen den Boden verändert oder beim Speichern verloren geht. Grün verlangt zusätzlich sichtbare Darstellung, Befehls-/Schema-Validierung und FR-018-Wirkung; reale Hardware und spätere Zieltypen bleiben davon unbewiesen.
+- **Zwischenstand:** Separate Schicht, Flächenaufträge und Format 7 umgesetzt. Rust-Arbeitsbereich und gezielte Gegenproben, 541 TypeScript-Tests (82,11 % Zeilen-Coverage), Build, Grafikprüfung und Pre-Commit bestanden. FR-017 isoliert auf zwei vCPU und je einem Simulations-/Hintergrundthread: 3.313 ms Feldaufbau, 1,132 ms p99, keine Feldübernahme im Messfenster. Electron-Rauchtest lokal nicht gestartet: `xvfb-run` und ein für den Testprozess erreichbarer X-Server fehlen; CI-Nachweis steht aus. Generiertes Schema wurde erzeugt; dessen Git-Vergleich ist erst nach Commit sinnvoll.
+- **Audit:** `npm audit --omit=dev` meldet 0 Schwachstellen; `npm audit --audit-level=high` besteht. Der vollständige Audit meldet 21 mittelgradige transitive Entwicklungshinweise für `glob`/`minimatch` ohne verfügbare npm-Korrektur; keine Abhängigkeiten geändert.
+- **Quick Start:** Beschreibung der neuen Werkzeuge und der Format-6-Inkompatibilität ergänzt, keine Änderung an Installation oder Startbefehl. Frischer Klon für diese Ergänzung nicht erforderlich.
+- **Nächster Teilnachweis FR-058:** Aus den vorhandenen Stationswerten die aktuell längste Wartezeit hervorheben. Rot bei fehlender oder falscher Station, Grün bei höchstem positiven Wert, Gleichstand und keinem Wartewert; Ursachen und Vorher-Nachher-Vergleich bleiben gesondert offen. Keine neuen gespeicherten Zustände oder Verträge.
+- **Wartezeit-Rot-Grün:** Auf `5df33b6` scheiterte `npx vitest run app/renderer/terminal-panel.test.ts -t 'highlights the station with the longest current wait'`, weil der hervorgehobene Wert fehlte. Nach der Ergänzung bestehen die Paneltests auf Deutsch und Englisch einschließlich Gleichstand; dies beweist noch keine Engpassursache.
+- **Modell:** gpt-6.1-terra laut Laufzeitkontext; Projekt-Modellklasse unbestimmbar, keine Delegation.
+
+### 2026-12-11 18:00 (Europe/Berlin) – [SESSIONENDE] – Fehlende Station in 3.3
+
+- **Ergebnis:** Das Stationspanel meldet eine fehlende Station in der verbleibenden Passagierfolge auf Deutsch und Englisch. Mehrfache Stationen allein erhalten keine fälschliche Fehlend-Diagnose; bestätigte Wegeursachen behalten Vorrang. Der Test erzeugt die Stationsfolge im Kern; ein grafisches Werkzeug zum Entfernen von Stationen ist damit nicht nachgewiesen.
+- **Nachweise:** Ausgangsstand `d09d597`: `cargo test -p openairside-core --locked --lib missing_station_is_reported_without_mislabeling_ambiguous_routes` meldete `null` statt `missingStation`. Nach Umsetzung gezielter Test, vollständige Rust-Suite, 28 Renderer-Tests, Typprüfung und Pre-Commit grün. Erster Pre-Commit-Lauf erkannte parallel geänderte Dateien; die Wiederholung ohne Änderungen bestand.
+- **Leistung:** FR-017 auf zwei vCPU, je ein Simulations- und Hintergrundthread: 3.163 ms Feldaufbau, 1,453 ms p99, keine Feldübernahme im Messfenster; beide Grenzen eingehalten.
+- **Offen:** 3.3 bleibt in Arbeit; zusätzliche Ursachen, Feinwege, platzierbare Hinweise und Overlays. PR #62 muss mit diesem Folgecommit erneut in CI geprüft werden. Keine Quick-Start-Änderung; Ablaufdaten-Register ohne neue Änderung geprüft.
+- **Bilanz:** gpt-6.1-terra laut Laufzeitkontext, Projekt-Modellklasse unbestimmbar, keine Delegation; Kontextgröße unbestimmbar. Commit und CI bei Abschluss gesondert prüfen.
+
+### 2026-12-11 17:52 (Europe/Berlin) – [SESSIONSTART] – Fehlende Station in 3.3
+
+- **Stand-Prüfung:** `d09d597` auf `feat/3-3-zonenregel-diagnose`, sauber und auf PR #62 gepusht; CI und Security grün, Merge noch offen.
+- **Testsignal:** Rot, wenn eine fehlende erforderliche Station nur allgemein als gesperrt erscheint; Grün verlangt eine konkrete Diagnose und unterscheidet fehlende von mehrfach vorhandenen Stationen. Gültige Stationsfolgen bleiben ohne diese Meldung.
+- **Vertrag:** S-7 um einen optionalen Diagnosewert nach Regel-008 ergänzen; keine Änderung von Spielstand oder Ablaufregeln.
+- **Modell:** gpt-6.1-terra laut Laufzeitkontext; Projekt-Modellklasse unbestimmbar, keine Delegation.
+
+### 2026-12-11 17:42 (Europe/Berlin) – [SESSIONENDE] – Zonenregel in 3.3
+
+- **Ergebnis:** Diagnosen für die gerichtete Land-/Luftseitenregel werden im Stationspanel auf Deutsch und Englisch angezeigt; alte Rasterstände, Personalzone und bauliche Trennung bleiben getrennt. S-7 ist additiv dokumentiert, Spielstand und Bewegungsregeln bleiben unverändert.
+- **Nachweis:** Rot auf `8652653`: `cargo test -p openairside-core --locked --test path_diagnostics a_wall_through_the_only_passage_has_a_distinct_diagnosis` meldete `None` statt `zoneRule`. Nach Umsetzung vollständige Rust-Suite und gezielte Renderer-Tests grün; Vergleich mit separat berechnetem Feld grün. Pre-Commit vollständig grün; `cargo deny check` grün mit zuvor bekannten Yank-Warnungen.
+- **Leistung:** Erster Messlauf mit parallelen Tests 6.857 ms Feldaufbau und 5,192 ms p99, beide über Grenze. Nach gemeinsamer Übergangstabelle und ohne parallele Tests 3.231 ms und 1,068 ms, beide innerhalb Grenze; keine Feldübernahme im Messfenster. Einfluss von Optimierung und Last nicht isoliert.
+- **Offen:** 3.3 bleibt in Arbeit; weitere Diagnoseursachen, Feinwege, platzierbare Hinweise und Overlays. CI und plattformübergreifende Nachweise stehen aus. Keine Quick-Start-Änderung; Ablaufdaten-Register ohne neue Änderung geprüft.
+- **Bilanz:** gpt-6.1-terra laut Laufzeitkontext, Projekt-Modellklasse unbestimmbar, keine Delegation; Kontextgröße unbestimmbar. Commit und CI bei Abschluss gesondert prüfen.
+
+### 2026-12-11 17:34 (Europe/Berlin) – [SESSIONSTART] – Zonensperren in 3.3
+
+- **Stand-Prüfung:** `8652653`, neuer Branch `feat/3-3-zonenregel-diagnose`, sauber von `origin/main`; PR #61 gemergt, keine offenen PRs; CI und Security auf main grün.
+- **Auftrag:** 3.3 fortsetzen: land-/luftseitige Zonenregel als eigene Ursache von Wegsperren erklären.
+- **Testsignal:** Rot, wenn eine nur durch die Zonenregel gesperrte Anreise nicht als solche angezeigt wird; Grün verlangt zusätzlich erreichbare Wege über Sicherheitskontrollen, korrekte Trennung von Personalzone und Wand sowie keine veralteten Diagnosen. Keine Aussage über andere Sperrursachen.
+- **Vertrag:** S-7 ist belastbar; ein zusätzlicher optionaler Diagnosewert wird nach Regel-008 dokumentiert. Keine Änderung der Bewegungsregeln oder des Spielstandformats.
+- **Modell:** gpt-6.1-terra laut Laufzeitkontext; Projekt-Modellklasse unbestimmbar, keine Delegation.
+
 ### 2026-12-11 03:20 (Europe/Berlin) – [SESSIONENDE] – serde_json Sicherheitsupdate
 
 - **Ergebnis:** `serde_json` von 1.0.151 auf 1.0.157 aktualisiert; keine weiteren Lockdatei-Versionen geändert. Entscheidung und bekannte Reflexion in ADR-058.

@@ -42,9 +42,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::build::Build;
-use crate::build::grid::{
-    BLOCK, BLOCK_CELLS, Block, COST_AVOID, COST_MARKED, GROUND_INDEX, GridSnapshot, floor_index,
-};
+use crate::build::grid::{BLOCK, BLOCK_CELLS, Block, GROUND_INDEX, GridSnapshot, floor_index};
 use crate::build::orders::OrderWork;
 use crate::datapack::Catalog;
 use crate::frame::ViewRect;
@@ -94,6 +92,7 @@ struct Planned {
     state: u8,
     floor_kind: u16,
     wall_kind: u16,
+    marking: Option<crate::build::grid::Marking>,
 }
 
 #[derive(Debug, Default)]
@@ -166,6 +165,7 @@ impl ObjectIndex {
                     state: planned.state as u8,
                     floor_kind: planned.floor_kind,
                     wall_kind: planned.wall_kind,
+                    marking: planned.marking,
                 });
             }
         }
@@ -189,6 +189,7 @@ impl ObjectIndex {
                     .chain([p.state])
                     .chain(p.floor_kind.to_le_bytes())
                     .chain(p.wall_kind.to_le_bytes())
+                    .chain([p.marking.map_or(255, |m| m as u8)])
                 {
                     add(byte);
                 }
@@ -350,12 +351,7 @@ impl WorldView {
         let mut palette: Vec<[u8; CELL_BYTES]> = Vec::with_capacity(16);
         let mut fits = true;
         for (i, cell) in cells.iter_mut().enumerate() {
-            let cost = block.costs()[i];
-            let marking = if cost == COST_MARKED {
-                1
-            } else {
-                u8::from(cost == COST_AVOID) * 2
-            };
+            let marking = block.markings()[i];
             let floor = self.kind(block.floor_kinds()[i]).to_le_bytes();
             let wall = self.kind(block.wall_kinds()[i]).to_le_bytes();
             *cell = [
@@ -373,6 +369,11 @@ impl WorldView {
             let floor = self.kind(p.floor_kind).to_le_bytes();
             let wall = self.kind(p.wall_kind).to_le_bytes();
             let cell = &mut cells[usize::from(p.cell)];
+            if let Some(marking) = p.marking {
+                cell[2] = (cell[2] & 3) | 4 | ((marking as u8) << 3);
+                cell[3] = p.state;
+                continue;
+            }
             cell[3] = p.state;
             cell[4..6].copy_from_slice(&floor);
             cell[6..8].copy_from_slice(&wall);
@@ -907,6 +908,10 @@ mod tests {
                         Cell {
                             zone: u8::try_from((x + y) % 4).unwrap(),
                             cost: [10, 7, 20][usize::from((x + y * 3) % 3)],
+                            marking: crate::build::grid::Marking::from_number(
+                                ((x + y * 3) % 3) as u8,
+                            )
+                            .unwrap(),
                             ..Cell::floor(Zone::Landside)
                                 .with_kind(AreaKind::ALL[usize::from((x * 5 + y) % 8)])
                         },

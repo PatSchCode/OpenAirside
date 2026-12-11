@@ -23,7 +23,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::build::Build;
 use crate::build::access::AccessProfile;
-use crate::build::grid::{COST_NORMAL, FLOORS, GROUND_INDEX, floor_index};
+use crate::build::grid::{FLOORS, GROUND_INDEX, floor_index};
 use crate::build::target::{TerminalStation, TerminalStationKind};
 use crate::geometry::{CellPos, MapSize};
 use crate::hash::StateHasher;
@@ -92,6 +92,45 @@ pub(crate) struct Person {
     /// the passenger to the next station.
     wait_ticks: u32,
     phase: Phase,
+    /// Original spawn cell; unknown for persons migrated from format 7.
+    origin: Option<CellPos>,
+}
+
+/// Exact postcard representation of a person in world format 7.
+#[derive(Deserialize)]
+pub(crate) struct PersonV7 {
+    x: u16,
+    y: u16,
+    floor: i8,
+    heading: u8,
+    target: u8,
+    progress: f32,
+    rng: u32,
+    group: u8,
+    state: u8,
+    queue_order: u32,
+    wait_ticks: u32,
+    phase: Phase,
+}
+
+impl From<PersonV7> for Person {
+    fn from(p: PersonV7) -> Self {
+        Self {
+            x: p.x,
+            y: p.y,
+            floor: p.floor,
+            heading: p.heading,
+            target: p.target,
+            progress: p.progress,
+            rng: p.rng,
+            group: p.group,
+            state: p.state,
+            queue_order: p.queue_order,
+            wait_ticks: p.wait_ticks,
+            phase: p.phase,
+            origin: None,
+        }
+    }
 }
 
 /// What a loaded person is checked against.
@@ -113,6 +152,9 @@ impl Kind for Person {
         let heading_ok = self.heading <= DOWN || matches!(self.heading, ARRIVED | UNREACHABLE);
         context.map.contains(pos)
             && floor_index(pos.floor).is_some()
+            && self.origin.is_none_or(|origin| {
+                context.map.contains(origin) && floor_index(origin.floor).is_some()
+            })
             && heading_ok
             && usize::from(self.target) < context.targets
             && (0.0..=1.0).contains(&self.progress)
@@ -128,6 +170,14 @@ impl Kind for Person {
         hasher.u32(self.queue_order);
         hasher.u32(self.wait_ticks);
         self.phase.hash_into(hasher);
+        match self.origin {
+            Some(origin) => {
+                hasher.bytes(&[1, origin.floor.to_le_bytes()[0]]);
+                hasher.u32(u32::from(origin.x));
+                hasher.u32(u32::from(origin.y));
+            }
+            None => hasher.bytes(&[0]),
+        }
     }
 }
 
@@ -178,6 +228,15 @@ pub struct PersonView {
     pub state: u8,
 }
 
+/// Internal snapshot input for aggregate flow queries; never sent individually.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct FlowPerson {
+    pub pos: CellPos,
+    pub origin: Option<CellPos>,
+    pub target: u8,
+    pub waiting_ticks: u32,
+}
+
 /// State of the module: the persons, the second buffer of the step, the
 /// construction workers and the count per floor.
 #[derive(Default)]
@@ -191,6 +250,24 @@ pub struct Persons {
 }
 
 impl Persons {
+    /// Visits active people in deterministic storage order for a frame snapshot.
+    pub(crate) fn visit_flow(&self, mut visit: impl FnMut(FlowPerson)) {
+        for person in self.pool.as_slice() {
+            if person.state == PASSENGER_COMPLETE && person.group != 0 {
+                continue;
+            }
+            visit(FlowPerson {
+                pos: person.pos(),
+                origin: person.origin,
+                target: person.target,
+                waiting_ticks: if person.phase.waiting() {
+                    person.wait_ticks
+                } else {
+                    0
+                },
+            });
+        }
+    }
     /// Number of persons, construction workers included.
     #[must_use]
     pub fn len(&self) -> usize {
@@ -349,6 +426,7 @@ impl Persons {
                 queue_order: 0,
                 wait_ticks: 0,
                 phase: Phase::None,
+                origin: Some(pos),
             });
         }
         self.next.clone_from(self.pool.items_mut());
@@ -393,6 +471,7 @@ impl Persons {
                 queue_order: 0,
                 wait_ticks: 0,
                 phase: Phase::Approach,
+                origin: Some(pos),
             });
         }
         self.next.clone_from(self.pool.items_mut());
@@ -622,8 +701,8 @@ fn approach_heading(p: &Person, fields: &FieldSet, build: &Build) -> u8 {
     let Some(next) = grid.cell(join) else {
         return direct;
     };
-    if here.cost != COST_NORMAL
-        || next.cost != COST_NORMAL
+    if here.marking != crate::build::grid::Marking::None
+        || next.marking != crate::build::grid::Marking::None
         || here.zone != next.zone
         || !station::can_step(build, pos, join)
     {
@@ -637,10 +716,9 @@ fn approach_heading(p: &Person, fields: &FieldSet, build: &Build) -> u8 {
             let Some(side) = fields.step_target(p.target, pos, heading) else {
                 return false;
             };
-            if !grid
-                .cell(side)
-                .is_some_and(|cell| cell.zone == here.zone && cell.cost == COST_NORMAL)
-                || !station::can_step(build, pos, side)
+            if !grid.cell(side).is_some_and(|cell| {
+                cell.zone == here.zone && cell.marking == crate::build::grid::Marking::None
+            }) || !station::can_step(build, pos, side)
             {
                 return false;
             }
@@ -737,7 +815,48 @@ mod tests {
             queue_order: 0,
             wait_ticks: 0,
             phase: Phase::None,
+            origin: Some(CellPos {
+                x: 3,
+                y: 4,
+                floor: 1,
+            }),
         }
+    }
+
+    #[test]
+    fn flow_snapshot_includes_wait_only_during_waiting_phases() {
+        let map = MapSize::new(64, 64).unwrap();
+        let mut waiting = person();
+        waiting.phase = Phase::Backlog;
+        waiting.wait_ticks = 37;
+        waiting.origin = None;
+        let mut moving = person();
+        moving.wait_ticks = 15;
+        let persons =
+            Persons::restore(vec![waiting, moving], Vec::new(), map, 1, Vec::new()).unwrap();
+        let mut flow = Vec::new();
+        persons.visit_flow(|p| flow.push(p));
+        assert_eq!(flow[0].waiting_ticks, 37);
+        assert_eq!(flow[0].origin, None);
+        assert_eq!(flow[1].waiting_ticks, 0);
+        assert_eq!(
+            flow[1].origin,
+            Some(CellPos {
+                x: 3,
+                y: 4,
+                floor: 1
+            })
+        );
+    }
+
+    #[test]
+    #[ignore = "manual memory measurement"]
+    fn report_flow_record_sizes() {
+        println!(
+            "person={} bytes, flow snapshot={} bytes per person",
+            std::mem::size_of::<Person>(),
+            std::mem::size_of::<FlowPerson>()
+        );
     }
 
     #[test]
@@ -798,6 +917,20 @@ mod tests {
             |p: &mut Person| p.target = 1,
             |p: &mut Person| p.progress = f32::NAN,
             |p: &mut Person| p.progress = 1.5,
+            |p: &mut Person| {
+                p.origin = Some(CellPos {
+                    x: 64,
+                    y: 1,
+                    floor: 0,
+                })
+            },
+            |p: &mut Person| {
+                p.origin = Some(CellPos {
+                    x: 1,
+                    y: 1,
+                    floor: 3,
+                })
+            },
         ] {
             let mut p = person();
             change(&mut p);

@@ -15,6 +15,8 @@ import type { FrameFilter } from "../src/generated/FrameFilter.js";
 import type { Query } from "../src/generated/Query.js";
 import type { TickStats } from "../src/generated/TickStats.js";
 import type { TerminalStationPoint } from "../src/generated/TerminalStationPoint.js";
+import type { FlowStats } from "../src/generated/FlowStats.js";
+import type { CellRect } from "../src/generated/CellRect.js";
 import { type Frame, readFrame } from "./frame-reader.js";
 
 /** Protocol version of this renderer (core/src/port.rs `PROTOCOL`). */
@@ -54,6 +56,8 @@ export interface QueryAnswer {
   readonly catalog?: readonly CatalogEntry[];
   /** Station telemetry for the terminal overlay. */
   readonly terminalStations?: readonly TerminalStationPoint[];
+  /** Bounded aggregate flow values for one captured tick. */
+  readonly flow?: FlowStats;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -62,6 +66,66 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+function isFlowArea(a: unknown): a is CellRect {
+  return (
+    isRecord(a) &&
+    isCount(a.x0) &&
+    isCount(a.y0) &&
+    isCount(a.x1) &&
+    isCount(a.y1) &&
+    a.x1 <= 2048 &&
+    a.y1 <= 2048 &&
+    a.x0 < a.x1 &&
+    a.y0 < a.y1 &&
+    typeof a.floor === "number" &&
+    Number.isInteger(a.floor) &&
+    a.floor >= -2 &&
+    a.floor <= 2
+  );
+}
+
+function isFlow(value: unknown): value is FlowStats {
+  if (
+    !isRecord(value) ||
+    !isFlowArea(value.area) ||
+    !isCount(value.tick) ||
+    value.tick > 0xffffffff
+  )
+    return false;
+  const a = value.area;
+  if (
+    !isRecord(value.origin) ||
+    !(
+      value.origin.kind === "any" ||
+      value.origin.kind === "unknown" ||
+      (value.origin.kind === "area" && isFlowArea(value.origin.area))
+    ) ||
+    !(value.target === null || (isCount(value.target) && value.target <= 255)) ||
+    !isCount(value.bucket) ||
+    value.bucket < 1 ||
+    value.bucket > 64 ||
+    (value.bucket & (value.bucket - 1)) !== 0 ||
+    !isCount(value.columns) ||
+    !isCount(value.rows) ||
+    value.columns !== Math.ceil((a.x1 - a.x0) / value.bucket) ||
+    value.rows !== Math.ceil((a.y1 - a.y0) / value.bucket) ||
+    value.columns * value.rows > 4096 ||
+    !Array.isArray(value.bins) ||
+    value.bins.length !== value.columns * value.rows
+  )
+    return false;
+  return value.bins.every(
+    (bin: unknown) =>
+      isRecord(bin) &&
+      isCount(bin.count) &&
+      bin.count <= 200000 &&
+      isCount(bin.unknownOrigin) &&
+      bin.unknownOrigin <= bin.count &&
+      isCount(bin.waitingTicks) &&
+      bin.waitingTicks <= bin.count * 0xffffffff,
+  );
 }
 
 function isEventRecord(value: unknown): value is EventRecord {
@@ -127,6 +191,8 @@ function isTerminalStations(value: unknown): value is TerminalStationPoint[] {
         (station.pathBlockReason === undefined ||
           (station.blocked &&
             (station.pathBlockReason === "staffZone" ||
+              station.pathBlockReason === "zoneRule" ||
+              station.pathBlockReason === "missingStation" ||
               station.pathBlockReason === "disconnected"))) &&
         isRecord(station.serviceCell) &&
         isCount(station.serviceCell.x) &&
@@ -313,7 +379,9 @@ export class CoreClient {
                     ? { catalog: data.catalog as unknown as CatalogEntry[] }
                     : isTerminalStations(data.terminalStations)
                       ? { terminalStations: data.terminalStations }
-                      : {};
+                      : isFlow(data.flow)
+                        ? { flow: data.flow }
+                        : {};
           this.handlers.queryResult(data.id, answer);
           return;
         }

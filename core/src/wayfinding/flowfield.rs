@@ -14,7 +14,9 @@
 use rayon::prelude::*;
 
 use crate::build::access::{AccessProfile, Rules};
-use crate::build::grid::{BLOCK, BLOCK_CELLS, FLOORS, GridSnapshot, STAFF_ZONE, floor_index};
+use crate::build::grid::{
+    BLOCK, BLOCK_CELLS, FLOORS, GridSnapshot, Marking, STAFF_ZONE, floor_index,
+};
 use crate::build::target::Target;
 use crate::geometry::CellPos;
 
@@ -137,7 +139,15 @@ impl Topology {
             if let Some(block) = grid.block(key) {
                 flags.extend_from_slice(block.flags());
                 zone.extend_from_slice(block.zones());
-                cost.extend_from_slice(block.costs());
+                cost.extend(
+                    block
+                        .costs()
+                        .iter()
+                        .zip(block.markings())
+                        .map(|(&cost, &marking)| {
+                            Marking::from_number(marking).unwrap_or_default().cost(cost)
+                        }),
+                );
             }
         }
         Self {
@@ -377,6 +387,80 @@ fn staff_zone_blocked_cells(topo: &Topology, dir: &[u8], rules: Rules) -> Option
     found.then_some(extra)
 }
 
+/// Directional edges opened by lifting the zone rule, shared by all fields.
+fn zone_rule_edges(topo: &Topology, rules: Rules) -> Vec<(u32, u32)> {
+    let relaxed = rules.allowing_zone_crossing();
+    let mut edges = Vec::new();
+    for index in 0..topo.cell_count() {
+        if !topo.walkable(index as u32, rules) {
+            continue;
+        }
+        let c = index as u32;
+        for outward in 0..=DOWN {
+            let (previous, forward) = match outward {
+                UP => (topo.vertical(c, UP), DOWN),
+                DOWN => (topo.vertical(c, DOWN), UP),
+                d => (topo.neighbour(c, usize::from(d)), (d + 4) % 8),
+            };
+            let Some(p) = previous else { continue };
+            if topo.zone[p as usize] != topo.zone[index]
+                && topo.step(p, forward, rules).is_none()
+                && topo.step(p, forward, relaxed).is_some()
+            {
+                edges.push((p, c));
+            }
+        }
+    }
+    edges
+}
+
+/// Find cells whose route exists when only directional zone rules are lifted.
+fn zone_rule_blocked_cells(
+    topo: &Topology,
+    dir: &[u8],
+    rules: Rules,
+    edges: &[(u32, u32)],
+) -> Option<Vec<u64>> {
+    let mut pending = Vec::new();
+    let mut extra = vec![0u64; dir.len().div_ceil(64)];
+    for &(previous, reachable) in edges {
+        let index = previous as usize;
+        let bit = 1 << (index % 64);
+        if dir[reachable as usize] != UNREACHABLE
+            && dir[index] == UNREACHABLE
+            && extra[index / 64] & bit == 0
+        {
+            extra[index / 64] |= bit;
+            pending.push(previous);
+        }
+    }
+    if pending.is_empty() {
+        return None;
+    }
+    let relaxed = rules.allowing_zone_crossing();
+    while let Some(c) = pending.pop() {
+        for outward in 0..=DOWN {
+            let (previous, forward) = match outward {
+                UP => (topo.vertical(c, UP), DOWN),
+                DOWN => (topo.vertical(c, DOWN), UP),
+                d => (topo.neighbour(c, usize::from(d)), (d + 4) % 8),
+            };
+            let Some(previous) = previous else { continue };
+            let index = previous as usize;
+            let bit = 1 << (index % 64);
+            if dir[index] != UNREACHABLE
+                || extra[index / 64] & bit != 0
+                || topo.step(previous, forward, relaxed).is_none()
+            {
+                continue;
+            }
+            extra[index / 64] |= bit;
+            pending.push(previous);
+        }
+    }
+    Some(extra)
+}
+
 /// Label the physically connected passenger walkways, independent of zone
 /// access. A legal diagonal always has a two-step orthogonal alternative
 /// when zone rules are ignored, so only orthogonal steps and stairs matter.
@@ -420,6 +504,7 @@ pub struct FieldSet {
     unreachable: Vec<u32>,
     /// Derived reachability evidence, present only for affected passenger fields.
     staff_zone_blocks: Vec<Option<Vec<u64>>>,
+    zone_rule_blocks: Vec<Option<Vec<u64>>>,
     /// One shared label per cell, independent of the number of passenger targets.
     passenger_components: Vec<u32>,
     /// Counts the set in a [`super::gauge::Gauge`] while it lives (ADR-041).
@@ -455,6 +540,7 @@ impl FieldSet {
         let mut data = vec![UNREACHABLE; cells * targets];
         let mut unreachable = vec![0u32; targets];
         let mut staff_zone_blocks = vec![None; targets];
+        let mut zone_rule_blocks = vec![None; targets];
         if cells > 0 && targets > 0 {
             let seeds: Vec<Vec<u32>> = input
                 .targets
@@ -462,6 +548,7 @@ impl FieldSet {
                 .map(|t| t.cells.iter().filter_map(|&p| topo.index_of(p)).collect())
                 .collect();
             let passenger = AccessProfile::Passenger.rules();
+            let zone_edges = zone_rule_edges(&topo, passenger);
             let has_staff_zone = input
                 .targets
                 .iter()
@@ -473,10 +560,11 @@ impl FieldSet {
             data.par_chunks_mut(cells)
                 .zip(unreachable.par_iter_mut())
                 .zip(staff_zone_blocks.par_iter_mut())
+                .zip(zone_rule_blocks.par_iter_mut())
                 .zip(seeds.par_iter().zip(&input.targets))
                 .for_each_init(
                     || vec![u32::MAX; cells],
-                    |dist, (((dir, count), blocked), (seeds, target))| {
+                    |dist, ((((dir, count), blocked), zone_blocked), (seeds, target))| {
                         let rules = target.profile.rules();
                         dist.fill(u32::MAX);
                         dijkstra(&topo, seeds, rules, dir, dist);
@@ -488,6 +576,12 @@ impl FieldSet {
                             && *count > 0
                         {
                             *blocked = staff_zone_blocked_cells(&topo, dir, rules);
+                        }
+                        if target.profile == AccessProfile::Passenger
+                            && *count > 0
+                            && !zone_edges.is_empty()
+                        {
+                            *zone_blocked = zone_rule_blocked_cells(&topo, dir, rules, &zone_edges);
                         }
                     },
                 );
@@ -510,6 +604,7 @@ impl FieldSet {
             data,
             unreachable,
             staff_zone_blocks,
+            zone_rule_blocks,
             passenger_components,
             token: None,
         }
@@ -563,6 +658,12 @@ impl FieldSet {
                 .flatten()
                 .map(|bits| std::mem::size_of_val(bits.as_slice()))
                 .sum::<usize>()
+            + self
+                .zone_rule_blocks
+                .iter()
+                .flatten()
+                .map(|bits| std::mem::size_of_val(bits.as_slice()))
+                .sum::<usize>()
     }
 
     /// Walkable cells without a way to the target.
@@ -577,6 +678,17 @@ impl FieldSet {
     /// Whether lifting staff-zone entry alone restores a route in this field.
     pub(crate) fn blocked_by_staff_zone(&self, target: u8, pos: CellPos) -> bool {
         let Some(Some(blocked)) = self.staff_zone_blocks.get(usize::from(target)) else {
+            return false;
+        };
+        self.topo.index_of(pos).is_some_and(|index| {
+            let index = index as usize;
+            blocked[index / 64] & (1 << (index % 64)) != 0
+        })
+    }
+
+    /// Whether lifting the directional zone rule alone restores a route.
+    pub(crate) fn blocked_by_zone_rule(&self, target: u8, pos: CellPos) -> bool {
+        let Some(Some(blocked)) = self.zone_rule_blocks.get(usize::from(target)) else {
             return false;
         };
         self.topo.index_of(pos).is_some_and(|index| {
@@ -1267,6 +1379,42 @@ mod tests {
                     "target {target}, x {x}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn zone_diagnosis_matches_a_field_with_only_zone_rules_relaxed() {
+        let grid = random_grid(431);
+        let target = pos(50, 20, 0);
+        let set = compute(&grid, vec![Target::passengers(vec![target])], 2);
+        let cells = set.topo.cell_count();
+        let seed = set.topo.index_of(target).unwrap();
+        let mut relaxed_dir = vec![UNREACHABLE; cells];
+        let mut dist = vec![u32::MAX; cells];
+        dijkstra(
+            &set.topo,
+            &[seed],
+            AccessProfile::Passenger.rules().allowing_zone_crossing(),
+            &mut relaxed_dir,
+            &mut dist,
+        );
+        let field = &set.data[..cells];
+        let rules = AccessProfile::Passenger.rules();
+        let diagnosis =
+            zone_rule_blocked_cells(&set.topo, field, rules, &zone_rule_edges(&set.topo, rules));
+        assert!(
+            diagnosis.is_some(),
+            "fixture must contain a zone-blocked route"
+        );
+        for i in 0..cells {
+            let actual = diagnosis
+                .as_ref()
+                .is_some_and(|bits| bits[i / 64] & (1 << (i % 64)) != 0);
+            assert_eq!(
+                actual,
+                field[i] == UNREACHABLE && relaxed_dir[i] != UNREACHABLE,
+                "cell {i}"
+            );
         }
     }
 

@@ -142,8 +142,13 @@ export function writeBlockTexels(
           ? DEFAULT_SLOT
           : NO_SLOT;
     data[o + 1] = wall;
-    data[o + 2] = (block.zone[i] ?? 0) & 3;
-    data[o + 3] = stateAlpha(block.state[i] ?? 0);
+    const marking = block.marking[i] ?? 0;
+    data[o + 2] =
+      ((block.zone[i] ?? 0) & 3) |
+      ((marking & 3) << 2) |
+      ((marking & 4) << 2) |
+      ((marking & 24) << 2);
+    data[o + 3] = (marking & 4) !== 0 ? 255 : stateAlpha(block.state[i] ?? 0);
   }
 }
 

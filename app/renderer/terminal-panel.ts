@@ -246,11 +246,26 @@ export class TerminalPanel {
       if (station.blocked) {
         const message = {
           staffZone: "ui.terminal.staffZone",
+          zoneRule: "ui.terminal.zoneRule",
+          missingStation: "ui.terminal.missingStation",
           disconnected: "ui.terminal.noWalkingRoute",
         } as const;
         row.textContent += ` ${t(station.pathBlockReason ? message[station.pathBlockReason] : "ui.terminal.blocked")}`;
       }
       rows.append(row);
+    }
+    const longestWait = Math.max(0, ...l.stations.map((station) => station.maxWaitingTicks));
+    if (longestWait > 0) {
+      const names = l.stations
+        .filter((station) => station.maxWaitingTicks === longestWait)
+        .map((station) => t(`ui.terminal.${station.kind}`))
+        .join(", ");
+      const longest = this.doc.createElement("li");
+      longest.textContent = t("ui.terminal.longestWait", {
+        names,
+        wait: longestWait / 3,
+      });
+      rows.append(longest);
     }
     const counts = this.doc.createElement("p");
     counts.textContent = t("ui.terminal.counts", {

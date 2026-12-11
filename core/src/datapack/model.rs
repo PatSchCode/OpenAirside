@@ -119,6 +119,8 @@ pub struct EffectSpec {
     /// Construction workers of the company, only for `deliveryPoint`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub workers: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub marking: Option<crate::build::grid::Marking>,
 }
 
 /// Kind of an [`EffectSpec`].
@@ -131,6 +133,7 @@ pub enum EffectKind {
     Wall,
     /// See [`Effect::DeliveryPoint`].
     DeliveryPoint,
+    Marking,
 }
 
 /// What an object type does: an `area` type to the cells it is drawn over
@@ -167,6 +170,10 @@ pub enum Effect {
         #[serde(default = "default_workers")]
         #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 64)))]
         workers: u8,
+    },
+    /// Paint or clear guidance without replacing the underlying floor.
+    Marking {
+        marking: crate::build::grid::Marking,
     },
 }
 
@@ -323,6 +330,16 @@ impl<'de> Deserialize<'de> for Texts {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn marking_effect_is_a_separate_area_effect() {
+        let effect: Effect = serde_json::from_str(r#"{"kind":"marking","marking":"preferred"}"#)
+            .expect("a marking is an independent effect");
+        assert_eq!(
+            serde_json::to_value(effect).unwrap()["marking"],
+            "preferred"
+        );
+    }
 
     #[test]
     fn texts_keep_their_order_and_round_trip() {

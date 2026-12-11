@@ -416,6 +416,24 @@ impl World {
         )
     }
 
+    /// Places a construction order for a separate guidance marking.
+    pub fn order_marking(
+        &mut self,
+        type_id: &str,
+        marking: crate::build::grid::Marking,
+        minutes: u16,
+        rect: CellRect,
+    ) -> Result<u32, BuildRefusal> {
+        self.build.order_marking(
+            type_id,
+            marking,
+            minutes,
+            rect,
+            &mut self.events,
+            Stage::Commands,
+        )
+    }
+
     /// Places an order for a wall as a command (S-2 `buildArea`, ADR-045).
     ///
     /// # Errors

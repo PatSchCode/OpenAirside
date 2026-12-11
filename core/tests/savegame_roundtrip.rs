@@ -115,6 +115,111 @@ fn save(sim: &Simulation) -> Vec<u8> {
         .unwrap()
 }
 
+#[test]
+fn a_real_format7_game_migrates_and_can_be_saved_as_format8() {
+    use openairside_core::frame::Snapshot;
+    use openairside_core::query::{Answer, OriginFilter, Query, answer};
+    let unknown_origins = |sim: &Simulation| {
+        let mut snapshot = Snapshot::default();
+        snapshot.capture(sim.session(), sim.tick(), sim.world(), &base_content());
+        (-2..=2)
+            .map(|floor| {
+                let query = Query::Flow {
+                    area: CellRect {
+                        floor,
+                        x0: 0,
+                        y0: 0,
+                        x1: EDGE,
+                        y1: EDGE,
+                    },
+                    bucket: 64,
+                    origin: OriginFilter::Unknown,
+                    target: None,
+                };
+                let Ok(Answer::Flow(flow)) = answer(&query, &snapshot) else {
+                    panic!("missing flow")
+                };
+                assert!(flow.bins.iter().all(|bin| bin.count == bin.unknown_origin));
+                flow.bins.iter().map(|bin| bin.count).sum::<u32>()
+            })
+            .sum::<u32>()
+    };
+    let bytes = include_bytes!("fixtures/format7-terminal.oasave");
+    assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 7);
+    let mut target = other(AdoptionMode::WhenReady, base_content());
+    target
+        .load_game(decode(bytes, &TEST_LIMITS).unwrap())
+        .unwrap();
+    assert_eq!(target.world().persons().len(), 2_000);
+    assert_eq!(unknown_origins(&target), 2_000);
+    let migrated = save(&target);
+    assert_eq!(u32::from_le_bytes(migrated[8..12].try_into().unwrap()), 8);
+    let mut again = other(AdoptionMode::WhenReady, base_content());
+    again
+        .load_game(decode(&migrated, &TEST_LIMITS).unwrap())
+        .unwrap();
+    assert_eq!(again.world().persons().len(), 2_000);
+    assert_eq!(unknown_origins(&again), 2_000);
+}
+
+#[test]
+fn new_people_keep_distinct_origins_across_save_and_load() {
+    use openairside_core::frame::Snapshot;
+    use openairside_core::query::{Answer, OriginFilter, Query, answer};
+    let map = MapSize::new(EDGE, EDGE).unwrap();
+    let mut world = World::open_hall(map, 0, 1);
+    world.spawn_persons(
+        &[
+            CellPos {
+                x: 5,
+                y: 9,
+                floor: 0,
+            },
+            CellPos {
+                x: 20,
+                y: 9,
+                floor: 0,
+            },
+        ],
+        3,
+    );
+    let source = Simulation::with_world(config(AdoptionMode::WhenReady), world)
+        .unwrap()
+        .with_content(base_content());
+    let mut loaded = other(AdoptionMode::WhenReady, base_content());
+    loaded
+        .load_game(decode(&save(&source), &TEST_LIMITS).unwrap())
+        .unwrap();
+    assert_eq!(loaded.state_hash(), source.state_hash());
+    for sim in [&source, &loaded] {
+        let mut snapshot = Snapshot::default();
+        snapshot.capture(sim.session(), sim.tick(), sim.world(), &base_content());
+        let area = CellRect {
+            floor: 0,
+            x0: 0,
+            y0: 0,
+            x1: 32,
+            y1: 32,
+        };
+        let query = Query::Flow {
+            area,
+            bucket: 4,
+            origin: OriginFilter::Area {
+                area: CellRect { x1: 10, ..area },
+            },
+            target: None,
+        };
+        let Ok(Answer::Flow(flow)) = answer(&query, &snapshot) else {
+            panic!("missing flow")
+        };
+        assert_eq!(flow.bins.iter().map(|bin| bin.count).sum::<u32>(), 1);
+        assert_eq!(
+            flow.bins.iter().map(|bin| bin.unknown_origin).sum::<u32>(),
+            0
+        );
+    }
+}
+
 /// Rewrites the checksum after a manipulation, so that the checks behind it
 /// are reached.
 fn fix_checksum(bytes: &mut [u8]) {
@@ -402,14 +507,14 @@ fn damaged_files_are_rejected_in_the_order_of_the_contract() {
     longer.push(0);
     assert_eq!(code_of(&longer), code::CHECKSUM_MISMATCH);
 
-    assert_eq!(bytes[8], 6, "world state format 6 (ADR-054)");
+    assert_eq!(bytes[8], 8, "world state format 8 (ADR-060)");
     let mut newer = bytes.clone();
-    newer[8] = 7; // world state newer than format 6
+    newer[8] = 9; // world state newer than format 8
     assert_eq!(code_of(&newer), code::VERSION_TOO_NEW);
     let mut container = bytes.clone();
     container[6] = 9;
     assert_eq!(code_of(&container), code::VERSION_TOO_NEW);
-    for format in [0, 1, 3, 5] {
+    for format in [0, 1, 3, 5, 6] {
         // Older formats (format 3 before ADR-045) are not migrated before
         // version 1.0 (S-5).
         let mut older = bytes.clone();

@@ -1,6 +1,6 @@
 //! Step 3.3, FR-018: floor markings reduce time spent walking to check-in.
 
-use openairside_core::build::grid::COST_MARKED;
+use openairside_core::build::grid::Marking;
 use openairside_core::build::target::TerminalStationKind;
 use openairside_core::geometry::{CellPos, MapSize};
 use openairside_core::time::{TICKS_PER_GAME_HOUR, Tick};
@@ -26,7 +26,7 @@ fn check_in_approach(pool: &rayon::ThreadPool, marked: bool) -> (Vec<CellPos>, T
                 let pos = CellPos { x, y, floor: 0 };
                 let mut cell = grid.cell(pos).unwrap();
                 assert!(cell.walkable());
-                cell.cost = COST_MARKED;
+                cell.marking = Marking::Preferred;
                 grid.set(pos, cell).unwrap();
             }
         }

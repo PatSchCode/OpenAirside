@@ -42,6 +42,7 @@ fn passenger(target: u8, phase: Phase, ticket: u32, at: CellPos) -> Person {
         queue_order: ticket,
         wait_ticks: 0,
         phase,
+        origin: Some(at),
     }
 }
 fn run(persons: &mut [Person], index: &mut StationIndex, build: &Build) {
@@ -56,6 +57,56 @@ fn request() -> SaveRequest {
         saved_at: "2026-11-06T14:00:00Z".into(),
         preview: vec![],
     }
+}
+
+#[test]
+fn missing_station_is_reported_without_mislabeling_ambiguous_routes() {
+    let world = World::small_terminal(config(1).map, 0, 17).unwrap();
+    let original = world.build();
+    let mut build = Build::new(config(1).map);
+    let add = |build: &mut Build, index: usize| {
+        let station = &original.stations()[index];
+        let entry = original.targets()[usize::from(station.target)].cells[0];
+        build
+            .add_station(
+                station.kind,
+                entry,
+                station.queue_cells.clone(),
+                station.service_cell,
+                station.exit_cell,
+                station.service_ticks,
+            )
+            .unwrap()
+    };
+    let target = add(&mut build, 0);
+    let entry = build.targets()[usize::from(target)].cells[0];
+    let passenger = passenger(target, Phase::Approach, 0, entry);
+    let point = |build: &Build| {
+        serde_json::to_value(&station::points(&[passenger], build, &[], None)[0]).unwrap()
+    };
+    assert_eq!(point(&build)["pathBlockReason"], "missingStation");
+    assert_eq!(point(&build)["blocked"], true);
+    add(&mut build, 1);
+    assert_eq!(point(&build)["pathBlockReason"], "missingStation");
+    add(&mut build, 2);
+    assert!(point(&build).get("pathBlockReason").is_none());
+    let at = |x| CellPos { x, y: 1, floor: 0 };
+    build
+        .add_station(
+            crate::build::target::TerminalStationKind::Security,
+            at(1),
+            vec![at(2)],
+            at(3),
+            at(4),
+            10,
+        )
+        .unwrap();
+    let ambiguous = point(&build);
+    assert_eq!(ambiguous["blocked"], true);
+    assert!(
+        ambiguous.get("pathBlockReason").is_none(),
+        "duplicate station is not a missing station"
+    );
 }
 
 #[test]
@@ -948,12 +999,45 @@ fn security_upgrade_has_a_causal_effect_from_the_same_backlog_snapshot() {
         },
     );
     let mut areas = [0u64; 2];
+    let mut flow_wait = [0u64; 2];
     let mut clear = [None; 2];
     let mut last = [(0, 0); 2];
     for tick in 1..=2000 {
         for (i, sim) in [&mut control, &mut changed].into_iter().enumerate() {
             sim.step();
             let points = sim.world().persons().station_points(sim.world().build());
+            if tick == 300 {
+                use crate::frame::Snapshot;
+                use crate::geometry::CellRect;
+                use crate::query::{Answer, OriginFilter, Query, answer};
+                let mut snapshot = Snapshot::default();
+                snapshot.capture(
+                    sim.session(),
+                    sim.tick(),
+                    sim.world(),
+                    &std::sync::Arc::default(),
+                );
+                let query = Query::Flow {
+                    area: CellRect {
+                        floor: 0,
+                        x0: 0,
+                        y0: 0,
+                        x1: 64,
+                        y1: 64,
+                    },
+                    bucket: 8,
+                    origin: OriginFilter::Any,
+                    target: Some(security),
+                };
+                let Ok(Answer::Flow(flow)) = answer(&query, &snapshot) else {
+                    panic!("missing flow")
+                };
+                flow_wait[i] = flow.bins.iter().map(|bin| bin.waiting_ticks).sum();
+                assert_eq!(
+                    flow_wait[i], points[1].waiting_ticks,
+                    "overlay agrees with independent station telemetry"
+                );
+            }
             let waiting = points[1].backlog + points[1].queued;
             areas[i] += u64::from(waiting);
             let saved = sim.world().persons().saved();
@@ -973,13 +1057,18 @@ fn security_upgrade_has_a_causal_effect_from_the_same_backlog_snapshot() {
         }
     }
     println!(
-        "checkpoint {}, waiting integrals {:?}, full clearance {:?}, end {:?}",
+        "checkpoint {}, waiting integrals {:?}, full clearance {:?}, end {:?}, flow wait at +300 {:?}",
         source.tick(),
         areas,
         clear,
-        last
+        last,
+        flow_wait
     );
     assert!(areas[1] < areas[0]);
+    assert!(
+        flow_wait[1] < flow_wait[0],
+        "same checkpoint after upgrade: {flow_wait:?}"
+    );
     assert!(clear[1].unwrap() < clear[0].unwrap());
     assert!(last[1].0 <= last[0].0 && last[1].1 >= last[0].1);
 }

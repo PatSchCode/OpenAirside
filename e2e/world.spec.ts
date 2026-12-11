@@ -42,12 +42,23 @@ test("the world follows four session changes and a build action", async () => {
 
     // The scenario the core starts with: the ground floor of the default map (2048 cells, 64 × 64 blocks).
     await settled(1, 4096, 0);
-    await expect(root).toHaveAttribute("data-catalog", "4", { timeout: 30_000 });
+    await expect(root).toHaveAttribute("data-catalog", "7", { timeout: 30_000 });
+    await expect(window.getByRole("button", { name: "Mark preferred route" })).toBeVisible();
+    await expect(window.getByRole("button", { name: "Mark route to avoid" })).toBeVisible();
+    await expect(window.getByRole("button", { name: "Remove marking" })).toBeVisible();
+    await window.getByRole("button", { name: "Passenger flows" }).click();
+    await window.getByRole("button", { name: "Capture before" }).click();
+    await expect(window.locator("#flow")).toContainText("after capture missing", {
+      timeout: 30_000,
+    });
+    await window.getByRole("button", { name: "Capture after" }).click();
+    await expect(window.locator("#flow")).toContainText("after: tick", { timeout: 30_000 });
+    await window.getByRole("button", { name: "Passenger flows" }).click();
 
     // 1: a new game on 1536 cells has 48 × 48 blocks and no object.
     await run("newgame 1536");
     await settled(2, 2304, 0);
-    await expect(root).toHaveAttribute("data-catalog", "4", { timeout: 30_000 });
+    await expect(root).toHaveAttribute("data-catalog", "7", { timeout: 30_000 });
 
     // 2: the furnished terminal on that map: floors, walls and about 20,000 objects of the base pack.
     await run("scenario furnished 100");

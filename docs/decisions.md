@@ -15,8 +15,6 @@ Die 30 jüngsten ADRs stehen hier; [vollständige Übersicht](archiv/decisions-u
 
 | ADR | Datum | Status | Klassifikation | Themen | Kategorie | Kurztitel |
 |---|---|---|---|---|---|---|
-| 029 | 2026-10-19 | Aktiv | REAKTIV | SCHNITTSTELLE | API-Verträge | `onCoreExit` meldet, ob die Plattform den Kern neu startet |
-| 030 | 2026-10-19 | Aktiv | REAKTIV | SCHNITTSTELLE, SECURITY | API-Verträge, Sicherheit | Obergrenzen des Spielstands auf 512 MB gesenkt |
 | 031 | 2026-10-19 | Aktiv | REAKTIV | SCHNITTSTELLE, MODUL | API-Verträge, Architektur | Sprachpakete erreichen die Oberfläche über `lang.*` in S-6 |
 | 032 | 2026-10-19 | Aktiv (L-1 entschieden durch ADR-038) | REAKTIV | SCHNITTSTELLE, MODUL | API-Verträge, Architektur | Funde der Sammelprüfung der Vertragssätze S-1 bis S-7 |
 | 033 | 2026-10-19 | Aktiv | OPERATIV | STACK, DEPLOYMENT | Externe Abhängigkeiten, Build/Deploy | SVG-Rasterer resvg im Werkzeug-Crate `tools/assets` |
@@ -45,10 +43,12 @@ Die 30 jüngsten ADRs stehen hier; [vollständige Übersicht](archiv/decisions-u
 | 056 | 2026-12-03 | Aktiv nach PR #59 | REAKTIV | SECURITY, DEPLOYMENT | Build/CI | npm-Audit mit begrenztem tar-8-Adapter beheben |
 | 057 | 2026-12-03 | Aktiv | REAKTIV | DEPLOYMENT | Build/CI | Electron-Binärdatei vor dem CI-Rauchtest installieren |
 | 058 | 2026-12-11 | Lokal geprüft, CI offen | REAKTIV | SECURITY, STACK | Sicherheit | serde_json gegen bekannte Sicherheitslücken aktualisieren |
+| 059 | 2026-12-11 | Freigegeben, in Arbeit | REAKTIV | DATENMODELL, SCHNITTSTELLE, MODUL | Datenmodell, Verträge | Bodenmarkierungen als getrennte Bauschicht |
+| 060 | 2026-12-11 | Freigegeben, in Arbeit | REAKTIV | DATENMODELL, SCHNITTSTELLE, MODUL, PERFORMANCE | Datenmodell, Verträge | Herkunftserfassung und aggregierte Strom-Overlays |
 
 ### Reaktiv-Quote
 
-- **Aktueller Wert:** 6 / 10 über ADR-049 bis ADR-058 (ADR-051, ADR-054 bis ADR-058), 60 % – **über dem Schwellenwert**; gesamt 25 / 58. [Reflexion zum Sicherheitsupdate](decisions/ADR-058.md), [Reflexion zur Electron-Vorbereitung](decisions/ADR-057.md), [Reflexion zum npm-Audit](decisions/ADR-056.md) und [Reflexion zu ADR-054](research/3.2-ursachenanalyse.md).
+- **Aktueller Wert:** 8 / 10 über ADR-051 bis ADR-060 (ADR-051, ADR-054 bis ADR-060), 80 % – **über dem Schwellenwert**; gesamt 27 / 60. [Reflexion zu Strom-Overlays](decisions/ADR-060.md), [Reflexion zur Markierungsschicht](decisions/ADR-059.md), [Reflexion zum Sicherheitsupdate](decisions/ADR-058.md), [Reflexion zur Electron-Vorbereitung](decisions/ADR-057.md), [Reflexion zum npm-Audit](decisions/ADR-056.md) und [Reflexion zu ADR-054](research/3.2-ursachenanalyse.md).
 - **Schwellenwert (in `project-context.md` festgelegt):** maximal 20 % über die letzten 10 ADRs
 - **Bei Überschreitung:** Regel-009 anwenden: bekanntes Muster mit bestehender Reflexion verknüpfen; bei neuem Muster sofort STOPP und Reflexion. Die Quote zählt die festgehaltenen Klassifikationen; keine stille Umklassifikation älterer ADRs.
 
@@ -155,6 +155,7 @@ Seit 2026-10-13 liegt jeder ADR als eigene Datei in `docs/decisions/` (ADR-001: 
 - [ADR-056: npm-Audit mit begrenztem tar-8-Adapter beheben](decisions/ADR-056.md)
 - [ADR-057: Electron-Binärdatei vor dem CI-Rauchtest installieren](decisions/ADR-057.md)
 - [ADR-058: serde_json gegen bekannte Sicherheitslücken aktualisieren](decisions/ADR-058.md)
+- [ADR-059: Bodenmarkierungen als getrennte Bauschicht](decisions/ADR-059.md)
 
 ---
 

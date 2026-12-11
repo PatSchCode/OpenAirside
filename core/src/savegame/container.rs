@@ -14,7 +14,7 @@
 //! Loading checks in the order of the contract: identification and
 //! lengths, checksum, metadata, world state, invariants.
 
-use super::state::{LoadedGame, SaveSnapshot, SavedState};
+use super::state::{LoadedGame, SaveSnapshot, SavedState, SavedStateV7};
 use super::{
     CONTAINER_VERSION, FORMAT_VERSION, Limits, MAGIC, MAX_FILE_BYTES, MAX_META_BYTES,
     MAX_NAME_CHARS, MAX_PREVIEW_BYTES, MAX_PREVIEW_HEIGHT, MAX_PREVIEW_WIDTH, MAX_UNPACKED_BYTES,
@@ -125,6 +125,7 @@ fn checksum(bytes: &[u8]) -> u64 {
 
 /// Header of a file with the section lengths.
 struct Header {
+    format: u32,
     game_version: Vec<u8>,
     /// Offset of the metadata.
     start: usize,
@@ -190,7 +191,7 @@ fn header(bytes: &[u8], file_len: u64) -> Result<Header, Reason> {
             .with_number("format", f64::from(format))
             .with_number("supported", f64::from(FORMAT_VERSION)));
     }
-    if container < CONTAINER_VERSION || format < FORMAT_VERSION {
+    if container < CONTAINER_VERSION || (format != 7 && format != FORMAT_VERSION) {
         return Err(error(code::MIGRATION_FAILED)
             .with_number("format", f64::from(format))
             .with_number("supported", f64::from(FORMAT_VERSION)));
@@ -214,6 +215,7 @@ fn header(bytes: &[u8], file_len: u64) -> Result<Header, Reason> {
         return Err(limit("unpacked", f64::from(MAX_UNPACKED_BYTES)));
     }
     let header = Header {
+        format,
         game_version,
         start: cursor.at,
         meta: meta as usize,
@@ -332,8 +334,13 @@ pub fn decode(bytes: &[u8], limits: &Limits) -> Result<LoadedGame, Reason> {
     if raw.len() != header.unpacked {
         return Err(invalid("world"));
     }
-    let (state, rest): (SavedState, &[u8]) =
-        postcard::take_from_bytes(&raw).map_err(|_| invalid("world"))?;
+    let (state, rest) = if header.format == 7 {
+        let (old, rest): (SavedStateV7, &[u8]) =
+            postcard::take_from_bytes(&raw).map_err(|_| invalid("world"))?;
+        (SavedState::from(old), rest)
+    } else {
+        postcard::take_from_bytes::<SavedState>(&raw).map_err(|_| invalid("world"))?
+    };
     if !rest.is_empty() {
         return Err(invalid("world"));
     }

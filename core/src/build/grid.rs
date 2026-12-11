@@ -6,9 +6,8 @@
 //! cannot be walked on. Blocks are shared (`Arc`), so a snapshot for the
 //! background computation of flow fields costs one pointer per block.
 
-use std::sync::Arc;
-
 use serde::{Deserialize, Serialize};
+use std::sync::Arc;
 
 use crate::geometry::{CellPos, CellRect, MAX_FLOOR, MIN_FLOOR, MapSize, is_valid_floor};
 use crate::hash::StateHasher;
@@ -46,6 +45,39 @@ pub const COST_AVOID: u8 = 20;
 /// Highest cost factor; keeps the largest step cost below the bucket count
 /// of the flow field computation (14 · 4.0 = 56 < 64).
 pub const MAX_COST: u8 = 40;
+
+/// A separate player-painted guidance layer over the floor.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+#[repr(u8)]
+pub enum Marking {
+    #[default]
+    None = 0,
+    Preferred = 1,
+    Avoid = 2,
+}
+
+impl Marking {
+    #[must_use]
+    pub fn from_number(value: u8) -> Option<Self> {
+        match value {
+            0 => Some(Self::None),
+            1 => Some(Self::Preferred),
+            2 => Some(Self::Avoid),
+            _ => None,
+        }
+    }
+
+    #[must_use]
+    pub fn cost(self, floor_cost: u8) -> u8 {
+        match self {
+            Self::None => floor_cost,
+            Self::Preferred => COST_MARKED,
+            Self::Avoid => COST_AVOID,
+        }
+    }
+}
 
 /// Zone of a cell. Allowed steps: within a zone, landside → security →
 /// airside and airside → exit → landside (one-way passages as at an airport).
@@ -145,6 +177,8 @@ pub struct Cell {
     pub zone: u8,
     /// Cost factor in tenths, 1 … [`MAX_COST`].
     pub cost: u8,
+    /// Player-painted guidance independent of the floor's own cost.
+    pub marking: Marking,
     /// Floor covering: 0 for none, else the number of an object type in the
     /// type table of the module plus 1 (ADR-042).
     pub floor_kind: u16,
@@ -159,6 +193,7 @@ impl Cell {
         flags: WALL,
         zone: Zone::Landside as u8,
         cost: COST_NORMAL,
+        marking: Marking::None,
         floor_kind: 0,
         wall_kind: 0,
     };
@@ -170,6 +205,7 @@ impl Cell {
         flags: (AreaKind::Terrain as u8) << KIND_SHIFT,
         zone: Zone::Landside as u8,
         cost: COST_NORMAL,
+        marking: Marking::None,
         floor_kind: 0,
         wall_kind: 0,
     };
@@ -181,6 +217,7 @@ impl Cell {
             flags: 0,
             zone: zone as u8,
             cost: COST_NORMAL,
+            marking: Marking::None,
             floor_kind: 0,
             wall_kind: 0,
         }
@@ -251,6 +288,7 @@ pub struct Block {
     flags: [u8; BLOCK_CELLS],
     zone: [u8; BLOCK_CELLS],
     cost: [u8; BLOCK_CELLS],
+    marking: [u8; BLOCK_CELLS],
     floor_kind: [u16; BLOCK_CELLS],
     wall_kind: [u16; BLOCK_CELLS],
     walkable: u16,
@@ -266,6 +304,7 @@ impl Block {
             flags: [Cell::VOID.flags; BLOCK_CELLS],
             zone: [Cell::VOID.zone; BLOCK_CELLS],
             cost: [Cell::VOID.cost; BLOCK_CELLS],
+            marking: [0; BLOCK_CELLS],
             floor_kind: [0; BLOCK_CELLS],
             wall_kind: [0; BLOCK_CELLS],
             walkable: 0,
@@ -298,6 +337,11 @@ impl Block {
         &self.cost
     }
 
+    #[must_use]
+    pub fn markings(&self) -> &[u8; BLOCK_CELLS] {
+        &self.marking
+    }
+
     /// Floor coverings in row order (see [`Cell::floor_kind`]).
     #[must_use]
     pub fn floor_kinds(&self) -> &[u16; BLOCK_CELLS] {
@@ -323,6 +367,7 @@ impl Block {
         flags: [u8; BLOCK_CELLS],
         zone: [u8; BLOCK_CELLS],
         cost: [u8; BLOCK_CELLS],
+        marking: [u8; BLOCK_CELLS],
         floor_kind: [u16; BLOCK_CELLS],
         wall_kind: [u16; BLOCK_CELLS],
     ) -> Option<Self> {
@@ -330,6 +375,7 @@ impl Block {
             flags[i] & !FLAG_BITS == 0
                 && zone[i] <= Zone::Exit as u8
                 && (1..=MAX_COST).contains(&cost[i])
+                && Marking::from_number(marking[i]).is_some()
         });
         if !valid {
             return None;
@@ -339,6 +385,7 @@ impl Block {
             flags,
             zone,
             cost,
+            marking,
             floor_kind,
             wall_kind,
             walkable: u16::try_from(walkable).ok()?,
@@ -351,6 +398,7 @@ impl Block {
             flags: self.flags[local],
             zone: self.zone[local],
             cost: self.cost[local],
+            marking: Marking::from_number(self.marking[local]).unwrap_or_default(),
             floor_kind: self.floor_kind[local],
             wall_kind: self.wall_kind[local],
         }
@@ -362,6 +410,7 @@ impl Block {
         self.flags[local] = cell.flags;
         self.zone[local] = cell.zone;
         self.cost[local] = cell.cost;
+        self.marking[local] = cell.marking as u8;
         self.floor_kind[local] = cell.floor_kind;
         self.wall_kind[local] = cell.wall_kind;
         match (was, is) {
@@ -628,6 +677,7 @@ impl Grid {
                 hasher.bytes(&block.flags);
                 hasher.bytes(&block.zone);
                 hasher.bytes(&block.cost);
+                hasher.bytes(&block.marking);
                 for kind in block.floor_kind.iter().chain(&block.wall_kind) {
                     hasher.bytes(&kind.to_le_bytes());
                 }
@@ -755,9 +805,9 @@ mod tests {
         let zones = [0; BLOCK_CELLS];
         let costs = [COST_NORMAL; BLOCK_CELLS];
         let none = [0; BLOCK_CELLS];
-        assert!(Block::from_fields(kinds, zones, costs, none, none).is_some());
+        assert!(Block::from_fields(kinds, zones, costs, [0; BLOCK_CELLS], none, none).is_some());
         let unused = [1 << 6; BLOCK_CELLS];
-        assert!(Block::from_fields(unused, zones, costs, none, none).is_none());
+        assert!(Block::from_fields(unused, zones, costs, [0; BLOCK_CELLS], none, none).is_none());
     }
 
     #[test]

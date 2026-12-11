@@ -8,13 +8,13 @@
 <!-- ANCHOR:aktueller-stand -->
 ## Aktueller Stand
 
-- **Stand vom:** 2026-12-03 (Fußweg-Diagnose in 3.3)
+- **Stand vom:** 2026-12-11 (Zonenregel-Diagnose in 3.3)
 - **Laufende Phase:** Phase 3 – Vertikaler Schnitt „Kleiner Flughafen“; Phase 2 abgeschlossen am 2026-10-19 (ADR-036, archiviert in [`docs/archiv/fahrplan-phase-2.md`](archiv/fahrplan-phase-2.md))
 - **Phasentyp:** UMSETZUNG (mit Entwurfs- und Erkundungsschritten 3.7, 3.8, 3.11, 3.12, 3.13, Phasentyp-Kontext ERKUNDUNG)
 - **Zuletzt abgeschlossen:** 3.11 `[ERLEDIGT]`. [Messung und Empfehlung](../spikes/3.11-suche-feinwege/README.md) sind mit PR #55 in `main`.
-- **Aktiver Schritt:** 3.3 `[IN ARBEIT]`. Der Check-in-Test ist mit begrenzter Suche grün (40 Takte mit Markierung, 55 ohne). Das Stationspanel unterscheidet eine bestätigte Personalzonen-Sperre von einem baulich unterbrochenen Fußweg.
-- **Nächster Schritt:** In FR-043 die land-/luftseitige Zonenregel als eigene Sperrursache erkennen, ohne einen legalen Weg über die Kontrolle als gesperrt zu melden. Feinwege, platzierbare Hinweise und Strom-Overlays folgen in 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
-- **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 6 / 10 über ADR-049 bis ADR-058; Sicherheitsupdate und Reflexion in ADR-058.
+- **Aktiver Schritt:** 3.3 `[IN ARBEIT]`. Das Stationspanel unterscheidet Personalzonen, Land-/Luftseitenregel, baulich unterbrochene Fußwege und fehlende Stationen. Nachweise laufen.
+- **Nächster Schritt:** Freigegebene Stromdaten und Format-7-Migration nach ADR-060 implementieren und prüfen; anschließend vergleichbare Overlays und Engpassursachen in 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
+- **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 8 / 10 über ADR-051 bis ADR-060; Reflexion zu den Strom-Overlays in ADR-060.
 
 <!-- ANCHOR:phasen-typen -->
 ## Phasen-Typen
@@ -292,7 +292,7 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 
 #### 3.3: Passagierführung und erklärbare Wegprobleme
 
-- **Status:** `[IN ARBEIT]` – FR-018 für vorhandene Bodenmarkierungen und Suche beim Stationsantritt geprüft. Platzierung, Feinwege und Diagnose bleiben in Arbeit.
+- **Status:** `[IN ARBEIT]` – FR-018 für vorhandene Bodenmarkierungen und Suche beim Stationsantritt geprüft. Separate platzierbare Markierungen nach ADR-059 in Prüfung; Feinwege und Diagnose bleiben in Arbeit.
 - **Phasentyp-Kontext:** UMSETZUNG
 - **Abhängigkeiten:** 3.11
 - **Freigabepflichtig:** nein, sofern 3.11 ohne Architekturänderung endet
@@ -307,6 +307,12 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 - **Erster Fall von FR-043:** Beim Aufbau eines Wegweisers prüft der Kern, welche Anreise allein durch das Aufheben der Personalzonen-Sperre möglich würde. Das Stationspanel zeigt den Grund auf Deutsch und Englisch, sobald das Feld den aktuellen Rasterstand abbildet. Testfälle sind die tatsächliche Sperre, eine zusätzliche Wand, ein legaler Umweg und die Freigabe bei noch altem Wegweiser. Die weiteren Sperrursachen und die grafische Bearbeitung von Personalzonen bleiben offen.
 - **Testsignal (FR-043, Fußweg):** Rot, wenn eine Wand im einzigen Durchgang keine eigene Diagnose erzeugt. Grün bei spezifischer Meldung im aktuellen Feld und in beiden Sprachen, ohne diese Meldung bei altem Feld, reinem Zonenzugang oder legalem Umweg. Weitere Sperrursachen bleiben außerhalb des Nachweises.
 - **Fußweg-Diagnose (FR-043):** Ein gemeinsamer Satz von vier Byte großen Kennungen pro Rasterzelle verbindet die für Fluggäste begehbaren Zellen über Kanten und Treppen. Zonenzugang und Wegkosten ändern die bauliche Verbindung nicht. Der Kern meldet den Grund nur, wenn Anreise und wenigstens ein gültiger Zieleintritt existieren, aber keiner dieser Eintritte im selben verbundenen Bereich liegt. Vorrang hat eine bestätigte Personalzonen-Sperre. Diagnosewerte werden nicht gespeichert.
+- **Zonenregel-Diagnose (FR-043):** Ein abgeleitetes Bitfeld je betroffenem Passagierziel markiert Anreisen, die nur bei aufgehobener Land-/Luftseitenregel möglich wären; Personalzonen bleiben wirksam. Tests prüfen eine legale Sicherheitskontrolle, veraltete Felder und zusätzliche Wände sowie den Vergleich mit einem separat berechneten Feld.
+- **Stationsdiagnose (FR-043):** Fehlt in der verbleibenden Stationsfolge eines Passagiers eine erforderliche Station, meldet das bestehende Stationspanel `missingStation`. Mehrfach vorhandene Stationen allein gelten nicht als fehlend; bestätigte Wegeursachen behalten Vorrang.
+- **Bodenmarkierungen (ADR-059):** Drei Flächenwerkzeuge beauftragen bevorzugte Wege, zu meidende Wege oder das Entfernen der Markierung. Die neue Schicht erhält den ursprünglichen Bodenwert; Format 7 speichert auch offene Aufträge und weist Format 6 vor 1.0 ab. Die grafische Variante A wurde vom Projektinhaber gewählt; der vollständige Nachweis läuft.
+- **Längste Wartezeit (FR-058, Teilstand):** Das Stationspanel hebt alle Stationen mit dem höchsten positiven aktuellen Wartewert hervor, auch bei Gleichstand. Die Anzeige verwendet vorhandene S-7-Werte; ein Nachweis der Engpassursache und ein Vorher-Nachher-Vergleich bleiben offen.
+- **Stromdaten (FR-057, ADR-060):** Der Projektinhaber hat Option A mit gespeicherter Herkunft, Migration aus Format 7 und begrenzter S-7-Aggregation freigegeben. Eine textbasierte Ansicht vergleicht dieselbe Etage und denselben Herkunfts-/Zielfilter zu zwei Zeitpunkten; der grafische Overlay und seine Abnahme bleiben offen.
+- **Leistungsnachweis Zonenregel:** Referenzbenchmark auf Linux, zwei vCPU, je ein Simulations- und Hintergrundthread: 3.231 ms medianer Feldaufbau, Schritt p99 1,068 ms; Grenzen 4.000 ms und 4 ms eingehalten. Im Messfenster fand keine Feldübernahme statt. Ein erster Lauf während paralleler Tests lag bei 6.857 ms und 5,192 ms; danach wurden Zonenübergänge einmal pro Feldsatz statt pro Ziel ermittelt und ohne parallele Tests erneut gemessen. Der Einfluss beider Änderungen ist nicht getrennt gemessen.
 - **Lokale Messung:** Kleines Terminal mit 10.000 Passagieren, zwei Threads, 450 ausgewertete Takte je Variante im Release-Build. p99 mit Markierungen 0,481 ms, ohne 0,581 ms. Der unveränderte FR-017-Referenzbenchmark auf demselben Linux-Host erreicht 3,691 ms p99 und 2.899 ms medianen Feldaufbau. Der kleine Vergleich misst die neue Suche, der Referenzbenchmark prüft die bestehende Baseline.
 - **Schrittregeln im FR-017-Benchmark:** Nach dem Refactor 3.055 ms medianer Feldaufbau und 2,971 ms p99. Zwei neue Feldsätze wurden während der Messung übernommen. Die Grenzen liegen bei 4.000 ms für den Feldaufbau und 4 ms für p99.
 - **Bedienabnahme (FR-057/058):** Station oder Ort, Wartezeit und Ursache am Engpass anzeigen. Farbe durch Text oder Symbol ergänzen. Dieselbe Engstelle vor und nach dem Umbau aus vergleichbaren Szenariozuständen im selben Bild darstellen. Der Test prüft Ursache und messbare Verbesserung.

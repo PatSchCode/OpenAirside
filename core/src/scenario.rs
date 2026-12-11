@@ -9,8 +9,7 @@
 // built from data packs and a reference save game.
 
 use crate::build::grid::{
-    AreaKind, BLOCK, COST_AVOID, COST_MARKED, COST_NORMAL, Cell, FLOORS, GROUND_INDEX, STAIRS,
-    WALL, Zone,
+    AreaKind, BLOCK, COST_NORMAL, Cell, FLOORS, GROUND_INDEX, Marking, STAIRS, WALL, Zone,
 };
 use crate::build::target::Target;
 use crate::command::Scenario;
@@ -37,6 +36,7 @@ struct Dense {
     flags: Vec<u8>,
     zone: Vec<u8>,
     cost: Vec<u8>,
+    marking: Vec<Marking>,
 }
 
 impl Dense {
@@ -99,6 +99,7 @@ fn build_dense(
         flags: vec![WALL; n],
         zone: vec![Zone::Landside as u8; n],
         cost: vec![COST_NORMAL; n],
+        marking: vec![Marking::None; n],
     };
     let ground = GROUND_INDEX;
     let yb = h / 2;
@@ -146,13 +147,13 @@ fn build_dense(
     for y in yb + 1..yb + 12 {
         for x in w / 8..w - w / 8 {
             let i = d.idx(x, y, ground);
-            d.cost[i] = COST_MARKED;
+            d.marking[i] = Marking::Preferred;
         }
     }
     for y in h * 3 / 4..h * 3 / 4 + 20 {
         for x in w / 3..w / 2 {
             let i = d.idx(x, y, ground);
-            d.cost[i] = COST_AVOID;
+            d.marking[i] = Marking::Avoid;
         }
     }
     // Airside basement (floor -1) and lounge level (+2): copies of the
@@ -557,6 +558,7 @@ pub fn reference_terminal(
                         flags: dense.flags[i],
                         zone: dense.zone[i],
                         cost: dense.cost[i],
+                        marking: dense.marking[i],
                         ..Cell::VOID
                     };
                     world

@@ -663,6 +663,9 @@ impl Simulation {
                     (Placement::Area {}, Some(Effect::Wall {})) => {
                         self.world.order_wall(&ty.id, ty.work, *area)
                     }
+                    (Placement::Area {}, Some(Effect::Marking { marking })) => {
+                        self.world.order_marking(&ty.id, marking, ty.work, *area)
+                    }
                     _ => return Err(rejection(code::INVALID_ARGUMENT)),
                 };
                 built.map(drop).map_err(|r| refusal(r, Some(&ty.name)))

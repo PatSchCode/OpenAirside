@@ -12,6 +12,7 @@ import type { CatalogEntry } from "../src/generated/CatalogEntry.js";
 import type { PackReport } from "../src/generated/PackReport.js";
 import type { TickStats } from "../src/generated/TickStats.js";
 import { TerminalPanel } from "./terminal-panel.js";
+import { FlowPanel } from "./flow-panel.js";
 import { BuildPanel } from "./build-panel.js";
 import { BuildTool } from "./build-tool.js";
 import { type ClientHandlers, CoreClient } from "./core-client.js";
@@ -36,6 +37,8 @@ const noticeBox = document.getElementById("notice");
 const settingsBox = document.getElementById("settings");
 const settingsButton = document.getElementById("settings-button");
 const terminalBox = document.getElementById("terminal");
+const flowBox = document.getElementById("flow");
+const flowButton = document.getElementById("flow-button");
 
 function write(line: string): void {
   if (log === null) return;
@@ -77,6 +80,7 @@ async function start(): Promise<void> {
     root.replaceChildren(alert);
     document.getElementById("debug")?.setAttribute("hidden", "");
     settingsButton?.setAttribute("hidden", "");
+    flowButton?.setAttribute("hidden", "");
     for (const port of ports.splice(0)) port.close();
     portArrived = (port) => {
       port.close();
@@ -114,6 +118,7 @@ async function start(): Promise<void> {
   let terminalQueryAt = Number.NEGATIVE_INFINITY;
 
   let terminalPanel: TerminalPanel | undefined;
+  let flowPanel: FlowPanel | undefined;
 
   // Build tool (step 3.1b): pointer gestures become build commands with a provisional drawing (S-2).
   const tool = new BuildTool({
@@ -150,6 +155,7 @@ async function start(): Promise<void> {
   const handlers: ClientHandlers = {
     welcome: (core, session) => {
       terminalPanel?.lesson.reset(session, false);
+      flowPanel?.context(session, 0, 0, 0);
       root.dataset.session = String(session);
       write(`core ${core.name} ${core.version}, session ${String(session)}`);
       catalogSession = 0;
@@ -165,6 +171,7 @@ async function start(): Promise<void> {
     },
     sessionStarted: (session, at) => {
       terminalPanel?.lesson.reset(session);
+      flowPanel?.context(session, 0, 0, 0);
       root.dataset.session = String(session);
       write(`session ${String(session)} at tick ${String(at)}`);
       catalogSession = 0;
@@ -209,6 +216,12 @@ async function start(): Promise<void> {
       tick = frame.header.tick;
       personsTotal = frame.header.personsTotal;
       terminalPanel?.lesson.frame(frame.header.session, personsTotal);
+      flowPanel?.context(
+        frame.header.session,
+        frame.header.mapWidth,
+        frame.header.mapHeight,
+        playfield.floor,
+      );
       root.dataset.tick = String(tick);
       const drawn = performance.now();
       const world = playfield.show(frame, drawn);
@@ -246,7 +259,12 @@ async function start(): Promise<void> {
         terminalQuery = 0;
         if (answer.terminalStations !== undefined) {
           terminalPanel?.lesson.snapshot(client?.session ?? 0, answer.terminalStations);
+          flowPanel?.stations(answer.terminalStations);
         }
+        return;
+      }
+      if (flowPanel?.owns(client?.session ?? 0, id)) {
+        flowPanel.receive(client?.session ?? 0, id, answer.flow);
         return;
       }
       if (answer.dictionary !== undefined) {
@@ -281,6 +299,7 @@ async function start(): Promise<void> {
       }
     },
     queryError: (id, code) => {
+      if (flowPanel?.owns(client?.session ?? 0, id)) flowPanel.failed(client?.session ?? 0, id);
       if (id === catalogQuery) catalogQuery = 0;
       if (id === terminalQuery) terminalQuery = 0;
       queriesSent.delete(id);
@@ -314,6 +333,19 @@ async function start(): Promise<void> {
   const i18n = new Localizer(FALLBACK_LANGUAGE, undefined, undefined, (key) => {
     void api?.logs.write("debug", `missing text ${key}`).catch(() => undefined);
   });
+  if (flowBox !== null) {
+    flowPanel = new FlowPanel(document, flowBox, i18n, (query) => client?.query(query) ?? 0);
+    if (flowButton instanceof HTMLButtonElement) {
+      const label = (): void => {
+        flowButton.textContent = i18n.t("ui.flow.open");
+      };
+      label();
+      i18n.onChange(label);
+      flowButton.addEventListener("click", () => {
+        flowBox.hidden = !flowBox.hidden;
+      });
+    }
+  }
   if (terminalBox !== null) {
     terminalPanel = new TerminalPanel(
       document,
@@ -426,6 +458,7 @@ async function start(): Promise<void> {
   };
   api?.onCoreExit((code, restarting) => {
     terminalPanel?.lesson.reset(0, false);
+    flowPanel?.context(0, 0, 0, 0);
     write(`core process ended (code ${String(code)})${restarting ? "; restarting" : ""}`);
     void api.logs
       .write("error", `core process ended (code ${String(code)})`)

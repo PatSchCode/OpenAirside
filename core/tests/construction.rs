@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use openairside_core::adoption::AdoptionMode;
-use openairside_core::build::grid::{AreaKind, Cell, WALL};
+use openairside_core::build::grid::{AreaKind, Cell, Marking, WALL};
 use openairside_core::build::orders::{MAX_DELIVERY_POINTS, OrderState, TICKS_PER_MINUTE};
 use openairside_core::command::{Command, code};
 use openairside_core::datapack::{self, Catalog, game_version};
@@ -184,6 +184,132 @@ fn a_new_game_is_terrain_on_which_objects_need_a_floor() {
     assert_eq!(game.refused(single(BENCH, 30, 30)), code::NEEDS_FLOOR);
     // Persons other than construction workers never start on terrain.
     assert_eq!(game.sim.world_mut().spawn_random(10, 1), 0);
+}
+
+#[test]
+fn marking_orders_preserve_floor_cost_and_survive_save_and_removal() {
+    let mut game = Game::new();
+    let area_cells = rect(20, 20, 21, 21);
+    assert_eq!(
+        game.refused(area("base:marking_preferred", area_cells)),
+        code::NEEDS_FLOOR
+    );
+    game.sim
+        .world_mut()
+        .build_floor(FLOOR, AreaKind::PublicWalk, 13, area_cells)
+        .unwrap();
+    let original = game.cell(20, 20);
+    game.accepted(area("base:marking_preferred", area_cells));
+    assert_eq!(game.cell(20, 20), original, "open order has no effect");
+    let request = SaveRequest {
+        name: "Markierung".into(),
+        kind: SaveKind::Manual,
+        saved_at: "2026-12-11T18:00:00Z".into(),
+        preview: Vec::new(),
+    };
+    let pending = game
+        .sim
+        .save_snapshot()
+        .encode(&request, "", "0.0.0")
+        .unwrap();
+    let mut resumed = Game::new();
+    resumed
+        .sim
+        .load_game(decode(&pending, &LIMITS).unwrap())
+        .unwrap();
+    assert_eq!(
+        resumed.cell(20, 20),
+        original,
+        "pending marking remains pending after loading"
+    );
+    resumed.sim.world_mut().complete_orders();
+    let marked = resumed.cell(20, 20);
+    assert_eq!(marked.marking, Marking::Preferred);
+    assert_eq!(marked.cost, 13);
+    assert_eq!(marked.floor_kind, original.floor_kind);
+
+    let bytes = resumed
+        .sim
+        .save_snapshot()
+        .encode(&request, "", "0.0.0")
+        .unwrap();
+    let mut loaded = Game::new();
+    loaded
+        .sim
+        .load_game(decode(&bytes, &LIMITS).unwrap())
+        .unwrap();
+    assert_eq!(loaded.cell(20, 20), marked);
+    loaded.accepted(area("base:marking_clear", area_cells));
+    assert_eq!(loaded.cell(20, 20), marked, "clearing waits for work");
+    loaded.sim.world_mut().complete_orders();
+    assert_eq!(
+        loaded.cell(20, 20),
+        original,
+        "floor and cost restored unchanged"
+    );
+}
+
+#[test]
+fn format7_pending_marking_order_survives_migration_and_resave() {
+    let bytes = include_bytes!("fixtures/format7-pending-marking.oasave");
+    assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 7);
+    let mut game = Game::new();
+    game.sim.load_game(decode(bytes, &LIMITS).unwrap()).unwrap();
+    assert_eq!(game.sim.world().build().orders().len(), 1);
+    assert_eq!(
+        (game.cell(20, 20).cost, game.cell(20, 20).marking),
+        (13, Marking::None)
+    );
+    let request = SaveRequest {
+        name: "Migration".into(),
+        kind: SaveKind::Manual,
+        saved_at: "2026-12-11T18:00:00Z".into(),
+        preview: Vec::new(),
+    };
+    let resaved = game
+        .sim
+        .save_snapshot()
+        .encode(&request, "", "0.0.0")
+        .unwrap();
+    assert_eq!(u32::from_le_bytes(resaved[8..12].try_into().unwrap()), 8);
+    let mut loaded = Game::new();
+    loaded
+        .sim
+        .load_game(decode(&resaved, &LIMITS).unwrap())
+        .unwrap();
+    assert_eq!(loaded.sim.world().build().orders().len(), 1);
+    loaded.sim.world_mut().complete_orders();
+    assert_eq!(
+        (loaded.cell(20, 20).cost, loaded.cell(20, 20).marking),
+        (13, Marking::Preferred)
+    );
+}
+
+#[test]
+fn workers_build_a_marking_and_leave_the_floor_intact() {
+    let mut game = Game::new();
+    game.accepted(delivery_point());
+    let area_cells = rect(10, 10, 11, 11);
+    game.sim
+        .world_mut()
+        .build_floor(FLOOR, AreaKind::PublicWalk, 13, area_cells)
+        .unwrap();
+    let original = game.cell(10, 10);
+    game.accepted(area("base:marking_avoid", area_cells));
+    assert_eq!(game.cell(10, 10), original);
+    game.play_until_built(20_000);
+    let built = game.cell(10, 10);
+    assert_eq!(built.marking, Marking::Avoid);
+    assert_eq!(
+        (built.cost, built.floor_kind),
+        (original.cost, original.floor_kind)
+    );
+    game.accepted(Command::Demolish { area: area_cells });
+    assert_eq!(
+        game.cell(10, 10),
+        Cell::TERRAIN,
+        "demolishing floor removes its marking"
+    );
 }
 
 #[test]

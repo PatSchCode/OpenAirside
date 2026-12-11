@@ -12,6 +12,24 @@
       "name": "object.wall_concrete",
       "placement": { "kind": "area" },
       "effect": { "kind": "wall" }
+    },
+    {
+      "id": "marking_preferred",
+      "name": "object.marking_preferred",
+      "placement": { "kind": "area" },
+      "effect": { "kind": "marking", "marking": "preferred" }
+    },
+    {
+      "id": "marking_avoid",
+      "name": "object.marking_avoid",
+      "placement": { "kind": "area" },
+      "effect": { "kind": "marking", "marking": "avoid" }
+    },
+    {
+      "id": "marking_clear",
+      "name": "object.marking_clear",
+      "placement": { "kind": "area" },
+      "effect": { "kind": "marking", "marking": "none" }
     }
   ]
 }

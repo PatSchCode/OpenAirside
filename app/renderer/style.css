@@ -197,6 +197,42 @@ body {
   display: none;
 }
 
+#flow-button {
+  position: absolute;
+  left: 8px;
+  bottom: 40px;
+}
+
+#flow {
+  position: absolute;
+  left: 8px;
+  bottom: 70px;
+  width: min(520px, calc(100% - 32px));
+  max-height: max(120px, calc(100% - 240px));
+  overflow: auto;
+  background: rgb(17 19 23 / 96%);
+  border-radius: 4px;
+  padding: 8px;
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
+}
+
+#flow[hidden] {
+  display: none;
+}
+
+#flow select,
+#flow input,
+#flow button {
+  margin: 0 4px 4px 0;
+  font: inherit;
+}
+
+#flow input {
+  width: 5em;
+}
+
 #terminal button,
 #build button {
   margin: 0 3px 4px;

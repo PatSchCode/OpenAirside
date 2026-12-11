@@ -35,7 +35,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::datapack::model::Placement;
 use crate::frame::{Snapshot, TerminalStationPoint};
-use crate::geometry::Handle;
+use crate::geometry::{CellRect, Handle, is_valid_floor};
 
 /// Version of the table layout.
 pub const TABLE_LAYOUT_VERSION: u16 = 1;
@@ -49,6 +49,8 @@ pub const MAX_COLUMNS: usize = 64;
 pub const MAX_FILTERS: usize = 16;
 /// Most sort criteria of a query.
 pub const MAX_SORTS: usize = 4;
+/// Maximum number of cells in one aggregated flow response.
+pub const MAX_FLOW_BINS: usize = 4096;
 /// Version of the dictionary of `debugPersons`.
 pub const PERSONS_DICTIONARY_VERSION: u32 = 1;
 /// Texts of the column `state` of `debugPersons`.
@@ -200,6 +202,51 @@ pub enum Query {
     /// Queue, capacity and latest service figures for terminal stations.
     /// This is an additive S-7 result for the step 3.2 terminal overlay.
     TerminalStations {},
+    /// Aggregated people and waiting times in a bounded area.
+    Flow {
+        area: CellRect,
+        bucket: u8,
+        origin: OriginFilter,
+        target: Option<u8>,
+    },
+}
+
+/// Origin selection; unknown is distinct from any known start cell.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum OriginFilter {
+    Any,
+    Unknown,
+    Area { area: CellRect },
+}
+
+/// One aggregate bin, in row order, including empty bins.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct FlowBin {
+    pub count: u32,
+    pub unknown_origin: u32,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub waiting_ticks: u64,
+}
+
+/// Aggregates of one captured tick for a requested area.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct FlowStats {
+    pub tick: u32,
+    pub area: CellRect,
+    pub bucket: u8,
+    pub columns: u16,
+    pub rows: u16,
+    /// Origin filter actually applied to this response.
+    pub origin: OriginFilter,
+    /// Current target filter, or all targets.
+    pub target: Option<u8>,
+    pub bins: Vec<FlowBin>,
 }
 
 /// An entry of the catalog of the session. The entries come in a fixed
@@ -275,6 +322,7 @@ pub enum Answer {
     Catalog(Vec<CatalogEntry>),
     /// Current station telemetry of the captured frame.
     TerminalStations(Vec<TerminalStationPoint>),
+    Flow(FlowStats),
 }
 
 /// Error codes of S-7.
@@ -416,6 +464,82 @@ pub fn answer(query: &Query, snapshot: &Snapshot) -> Result<Answer, &'static str
         Query::TerminalStations {} => Ok(Answer::TerminalStations(
             snapshot.terminal_stations().to_vec(),
         )),
+        Query::Flow {
+            area,
+            bucket,
+            origin,
+            target,
+        } => {
+            let map = snapshot.map().ok_or(code::INVALID_FILTER)?;
+            let valid_area = |rect: CellRect| {
+                rect.is_non_empty() && is_valid_floor(rect.floor) && map.contains_rect(rect)
+            };
+            if !valid_area(*area)
+                || *bucket == 0
+                || *bucket > 64
+                || !bucket.is_power_of_two()
+                || matches!(origin, OriginFilter::Area { area } if !valid_area(*area))
+            {
+                return Err(code::INVALID_FILTER);
+            }
+            let size = u16::from(*bucket);
+            let columns = area.width().div_ceil(size);
+            let rows = area.height().div_ceil(size);
+            let len = usize::from(columns) * usize::from(rows);
+            if len > MAX_FLOW_BINS {
+                return Err(code::LIMIT_EXCEEDED);
+            }
+            let mut bins = vec![
+                FlowBin {
+                    count: 0,
+                    unknown_origin: 0,
+                    waiting_ticks: 0
+                };
+                len
+            ];
+            for person in snapshot.flow_persons() {
+                let p = person.pos;
+                if p.floor != area.floor
+                    || p.x < area.x0
+                    || p.x >= area.x1
+                    || p.y < area.y0
+                    || p.y >= area.y1
+                    || target.is_some_and(|target| person.target != target)
+                {
+                    continue;
+                }
+                let matches_origin = match origin {
+                    OriginFilter::Any => true,
+                    OriginFilter::Unknown => person.origin.is_none(),
+                    OriginFilter::Area { area } => person.origin.is_some_and(|p| {
+                        p.floor == area.floor
+                            && p.x >= area.x0
+                            && p.x < area.x1
+                            && p.y >= area.y0
+                            && p.y < area.y1
+                    }),
+                };
+                if !matches_origin {
+                    continue;
+                }
+                let x = (p.x - area.x0) / size;
+                let y = (p.y - area.y0) / size;
+                let bin = &mut bins[usize::from(y) * usize::from(columns) + usize::from(x)];
+                bin.count += 1;
+                bin.unknown_origin += u32::from(person.origin.is_none());
+                bin.waiting_ticks += u64::from(person.waiting_ticks);
+            }
+            Ok(Answer::Flow(FlowStats {
+                tick: snapshot.tick(),
+                area: *area,
+                bucket: *bucket,
+                columns,
+                rows,
+                origin: *origin,
+                target: *target,
+                bins,
+            }))
+        }
         Query::Detail { about } => {
             let index = usize::try_from(about.index).map_err(|_| code::STALE_HANDLE)?;
             let p = snapshot
@@ -506,6 +630,144 @@ mod tests {
     use crate::frame::header_u32;
     use crate::geometry::{CellPos, MapSize};
     use crate::world::World;
+
+    #[test]
+    fn flow_query_is_part_of_the_bounded_snapshot_contract() {
+        let query = r#"{"kind":"flow","area":{"floor":0,"x0":0,"y0":0,"x1":16,"y1":16},"bucket":4,"origin":{"kind":"any"},"target":null}"#;
+        assert!(
+            serde_json::from_str::<Query>(query).is_ok(),
+            "flow query must be accepted"
+        );
+    }
+
+    #[test]
+    fn flow_bins_filter_real_origins_and_enforce_bounds() {
+        use crate::geometry::CellRect;
+        let snap = snapshot();
+        let area = CellRect {
+            floor: 0,
+            x0: 0,
+            y0: 0,
+            x1: 16,
+            y1: 16,
+        };
+        let flow = |origin, target| Query::Flow {
+            area,
+            bucket: 4,
+            origin,
+            target,
+        };
+        let Ok(Answer::Flow(all)) = answer(&flow(OriginFilter::Any, None), &snap) else {
+            panic!("missing flow")
+        };
+        assert_eq!((all.tick, all.columns, all.rows), (50, 4, 4));
+        assert_eq!(all.bins.iter().map(|b| b.count).sum::<u32>(), 3);
+        assert_eq!(all.bins[0].count, 1);
+        assert_eq!(all.bins[1].count, 1);
+        assert_eq!(all.bins[9].count, 1);
+        assert!(
+            all.bins
+                .iter()
+                .all(|b| b.unknown_origin == 0 && b.waiting_ticks == 0)
+        );
+        let origin = OriginFilter::Area {
+            area: CellRect {
+                x1: 4,
+                y1: 4,
+                ..area
+            },
+        };
+        let Ok(Answer::Flow(filtered)) = answer(&flow(origin, None), &snap) else {
+            panic!("missing filtered flow")
+        };
+        assert_eq!(filtered.bins.iter().map(|b| b.count).sum::<u32>(), 1);
+        let target = snap.flow_persons()[0].target;
+        let expected = snap
+            .flow_persons()
+            .iter()
+            .filter(|p| p.target == target)
+            .count() as u32;
+        let Ok(Answer::Flow(filtered)) = answer(&flow(OriginFilter::Any, Some(target)), &snap)
+        else {
+            panic!("missing target flow")
+        };
+        assert_eq!(filtered.bins.iter().map(|b| b.count).sum::<u32>(), expected);
+        let Ok(Answer::Flow(unknown)) = answer(&flow(OriginFilter::Unknown, None), &snap) else {
+            panic!("missing unknown flow")
+        };
+        assert!(unknown.bins.iter().all(|b| b.count == 0));
+        assert_eq!(
+            answer(
+                &flow(
+                    OriginFilter::Area {
+                        area: CellRect { floor: 3, ..area }
+                    },
+                    None
+                ),
+                &snap
+            ),
+            Err(code::INVALID_FILTER)
+        );
+        assert_eq!(
+            answer(
+                &Query::Flow {
+                    area,
+                    bucket: 3,
+                    origin: OriginFilter::Any,
+                    target: None
+                },
+                &snap
+            ),
+            Err(code::INVALID_FILTER)
+        );
+        assert_eq!(
+            answer(
+                &Query::Flow {
+                    area: CellRect { x1: 65, ..area },
+                    bucket: 4,
+                    origin: OriginFilter::Any,
+                    target: None
+                },
+                &snap
+            ),
+            Err(code::INVALID_FILTER)
+        );
+        assert_eq!(
+            answer(
+                &Query::Flow {
+                    area: CellRect {
+                        x1: 64,
+                        y1: 64,
+                        ..area
+                    },
+                    bucket: 0,
+                    origin: OriginFilter::Any,
+                    target: None
+                },
+                &snap
+            ),
+            Err(code::INVALID_FILTER)
+        );
+        let large_world = World::open_hall(MapSize::new(128, 128).unwrap(), 0, 1);
+        let mut large = Snapshot::default();
+        large.capture(1, 0, &large_world, &std::sync::Arc::default());
+        assert_eq!(
+            answer(
+                &Query::Flow {
+                    area: CellRect {
+                        x1: 128,
+                        y1: 128,
+                        ..area
+                    },
+                    bucket: 1,
+                    origin: OriginFilter::Any,
+                    target: None
+                },
+                &large
+            ),
+            Err(code::LIMIT_EXCEEDED)
+        );
+    }
 
     fn snapshot() -> Snapshot {
         let mut world = World::open_hall(MapSize::new(64, 64).unwrap(), 0, 1);
@@ -769,6 +1031,9 @@ mod tests {
                 "base:bench",
                 "base:delivery_point",
                 "base:floor_concrete",
+                "base:marking_avoid",
+                "base:marking_clear",
+                "base:marking_preferred",
                 "base:wall_concrete"
             ]
         );

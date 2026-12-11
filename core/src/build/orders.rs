@@ -16,7 +16,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use super::Build;
-use super::grid::{AreaKind, Cell, MAX_COST, floor_index};
+use super::grid::{AreaKind, Cell, MAX_COST, Marking, floor_index};
 use super::objects::{BuildRefusal, Occupancy, cells, intersect, is_wall};
 use crate::geometry::{CellPos, CellRect, MapSize, Rotation};
 use crate::hash::StateHasher;
@@ -52,6 +52,8 @@ pub enum OrderWork {
         /// The object keeps persons from walking over its cells.
         blocks: bool,
     },
+    /// A separate floor-guidance marking, including clearing it.
+    Marking { marking: Marking },
 }
 
 /// State of an order in the state buffer S-1 (ADR-045).
@@ -149,6 +151,7 @@ impl Kind for Order {
             OrderWork::Floor { cost, .. } => (1..=MAX_COST).contains(&cost),
             OrderWork::Wall => true,
             OrderWork::Object { rotation, .. } => rotation <= 3,
+            OrderWork::Marking { .. } => true,
         };
         self.ty >= 1
             && usize::from(self.ty) <= context.types
@@ -166,6 +169,7 @@ impl Kind for Order {
             OrderWork::Floor { area_kind, cost } => (0, area_kind as u8, cost),
             OrderWork::Wall => (1, 0, 0),
             OrderWork::Object { rotation, blocks } => (2, rotation, u8::from(blocks)),
+            OrderWork::Marking { marking } => (3, marking as u8, 0),
         };
         hasher.bytes(&[kind, a, b, self.floor.to_le_bytes()[0]]);
         for v in [self.x, self.y, self.width, self.depth] {
@@ -344,6 +348,38 @@ impl Build {
         Ok(self.add_order(
             ty,
             OrderWork::Floor { area_kind, cost },
+            rect,
+            minutes,
+            events,
+            from,
+        ))
+    }
+
+    /// Places a guidance order without replacing the underlying floor.
+    pub fn order_marking(
+        &mut self,
+        type_id: &str,
+        marking: Marking,
+        minutes: u16,
+        rect: CellRect,
+        events: &mut InternalEvents,
+        from: Stage,
+    ) -> Result<u32, BuildRefusal> {
+        self.check_area(rect)?;
+        self.check_order(rect)?;
+        for pos in cells(rect) {
+            let cell = self.grid.cell(pos).unwrap_or(Cell::VOID);
+            if is_wall(cell) {
+                return Err(BuildRefusal::Blocked);
+            }
+            if !cell.has_floor() {
+                return Err(BuildRefusal::NeedsFloor);
+            }
+        }
+        let ty = self.types.intern(type_id)?;
+        Ok(self.add_order(
+            ty,
+            OrderWork::Marking { marking },
             rect,
             minutes,
             events,
@@ -628,6 +664,20 @@ impl Build {
                     let _ = self.place_object(order.ty, rect, rotation, blocks, events, from);
                 }
             }
+            OrderWork::Marking { marking } => {
+                let before = self.grid.version();
+                for pos in cells(rect) {
+                    let cell = self.grid.cell(pos).unwrap_or(Cell::VOID);
+                    if cell.has_floor() {
+                        self.grid
+                            .set(pos, Cell { marking, ..cell })
+                            .expect("validated area");
+                    }
+                }
+                if self.grid.version() != before {
+                    events.push(from, InternalEvent::GridChanged);
+                }
+            }
         }
     }
 
@@ -657,13 +707,21 @@ impl Build {
                 state: order.state(),
                 floor_kind: order.ty,
                 wall_kind: current.wall_kind,
+                marking: None,
             }),
             OrderWork::Wall => Some(PlannedCell {
                 state: order.state(),
                 floor_kind: current.floor_kind,
                 wall_kind: order.ty,
+                marking: None,
             }),
             OrderWork::Object { .. } => None,
+            OrderWork::Marking { marking } => Some(PlannedCell {
+                state: order.state(),
+                floor_kind: current.floor_kind,
+                wall_kind: current.wall_kind,
+                marking: Some(marking),
+            }),
         }
     }
 
@@ -718,6 +776,8 @@ pub struct PlannedCell {
     pub floor_kind: u16,
     /// Wall type shown (type number of the module, 0 for none).
     pub wall_kind: u16,
+    /// Desired marking for a marking order; absent for floor and wall orders.
+    pub marking: Option<Marking>,
 }
 
 #[cfg(test)]

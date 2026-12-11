@@ -96,6 +96,16 @@ describe("places", () => {
 });
 
 describe("writeBlockTexels", () => {
+  it("keeps floor opacity while carrying built and planned markings", () => {
+    const data = new Uint8Array(TILE * TILE * 4);
+    const b = block(() => [0, 1, 30, 0]);
+    b.marking[0] = 1;
+    b.marking[1] = 1 | 4 | (2 << 3);
+    b.state[1] = PLANNED;
+    writeBlockTexels(data, 0, 0, b, new SlotTable());
+    expect([...data.slice(0, 4)]).toEqual([1, 0, 5, 255]);
+    expect([...data.slice(4, 8)]).toEqual([1, 0, 85, 255]);
+  });
   it("writes slots, zone and opacity into the data texture at the place of the block", () => {
     const slots = new SlotTable();
     const data = new Uint8Array(TILE * TILE * 4);
