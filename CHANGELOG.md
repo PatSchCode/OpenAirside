@@ -6,6 +6,7 @@ Noch keine veröffentlichte Version. Der Projektstand ist v0.0.0.
 
 ### Neu
 
+- Personenströme können nach Herkunft und aktuellem Ziel gefiltert und für dieselbe Etage vor und nach einem Umbau tabellarisch verglichen werden (3.3, ADR-060). Spielstände in Format 7 werden nach Format 8 migriert; die Herkunft vorhandener Personen bleibt unbekannt.
 - Bevorzugte und zu meidende Wege lassen sich auf Boden markieren; Bauaufträge und ein eigenes Werkzeug zum Entfernen erhalten den Boden (3.3, ADR-059). Spielstandformat 7 weist ältere Spielstände ab.
 - Das Terminalpanel hebt die Stationen mit der längsten aktuellen Wartezeit hervor (3.3, FR-058).
 - Das Terminalpanel erklärt eine Sperre durch die land-/luftseitige Zonenregel (3.3, FR-043).

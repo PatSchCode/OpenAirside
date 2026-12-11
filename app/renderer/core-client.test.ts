@@ -294,6 +294,31 @@ describe("CoreClient", () => {
     }
     client.handle({ type: "queryResult", session: 1, id: 7, catalog: [1] });
     expect(handlers.queryResult).toHaveBeenLastCalledWith(7, {});
+    const flow = {
+      tick: 20,
+      origin: { kind: "any" },
+      target: null,
+      area: { floor: 0, x0: 0, y0: 0, x1: 4, y1: 4 },
+      bucket: 4,
+      columns: 1,
+      rows: 1,
+      bins: [{ count: 2, unknownOrigin: 1, waitingTicks: 10 }],
+    };
+    client.handle({ type: "queryResult", session: 1, id: 9, flow });
+    expect(handlers.queryResult).toHaveBeenLastCalledWith(9, { flow });
+    for (const invalid of [
+      { bucket: 3 },
+      { columns: 2 },
+      { area: { ...flow.area, floor: 3 } },
+      { origin: { kind: "area", area: { ...flow.area, x1: 0 } } },
+      { origin: { kind: "wrong" } },
+      { target: 256 },
+      { bins: [{ count: 2, unknownOrigin: 3, waitingTicks: 10 }] },
+      { bins: [{ count: 2, unknownOrigin: 1, waitingTicks: Number.MAX_SAFE_INTEGER }] },
+    ]) {
+      client.handle({ type: "queryResult", session: 1, id: 9, flow: { ...flow, ...invalid } });
+      expect(handlers.queryResult).toHaveBeenLastCalledWith(9, {});
+    }
     client.handle({ type: "queryError", session: 1, id: 3, code: "unknownTable", textKey: "x" });
     expect(handlers.queryError).toHaveBeenCalledWith(3, "unknownTable");
     expect(client.query(table)).toBe(4);

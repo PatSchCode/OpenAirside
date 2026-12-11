@@ -208,6 +208,7 @@ pub struct Snapshot {
     height: u16,
     fields_revision: u32,
     persons: Vec<Packed>,
+    flow_persons: Vec<crate::persons::FlowPerson>,
     terminal_stations: Vec<TerminalStationPoint>,
     /// Content of the session (S-7 `catalog`); it changes only with the
     /// session, so a capture only counts a reference.
@@ -251,6 +252,10 @@ impl Snapshot {
                 state: p.state,
             });
         });
+        self.flow_persons.clear();
+        world
+            .persons()
+            .visit_flow(|person| self.flow_persons.push(person));
         self.terminal_stations.clear();
         self.terminal_stations = world
             .persons()
@@ -286,6 +291,10 @@ impl Snapshot {
     #[must_use]
     pub fn persons(&self) -> usize {
         self.persons.len()
+    }
+
+    pub(crate) fn flow_persons(&self) -> &[crate::persons::FlowPerson] {
+        &self.flow_persons
     }
 
     /// Terminal stations in the snapshot, in deterministic scenario order.

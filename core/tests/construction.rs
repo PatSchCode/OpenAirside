@@ -250,6 +250,42 @@ fn marking_orders_preserve_floor_cost_and_survive_save_and_removal() {
 }
 
 #[test]
+fn format7_pending_marking_order_survives_migration_and_resave() {
+    let bytes = include_bytes!("fixtures/format7-pending-marking.oasave");
+    assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 7);
+    let mut game = Game::new();
+    game.sim.load_game(decode(bytes, &LIMITS).unwrap()).unwrap();
+    assert_eq!(game.sim.world().build().orders().len(), 1);
+    assert_eq!(
+        (game.cell(20, 20).cost, game.cell(20, 20).marking),
+        (13, Marking::None)
+    );
+    let request = SaveRequest {
+        name: "Migration".into(),
+        kind: SaveKind::Manual,
+        saved_at: "2026-12-11T18:00:00Z".into(),
+        preview: Vec::new(),
+    };
+    let resaved = game
+        .sim
+        .save_snapshot()
+        .encode(&request, "", "0.0.0")
+        .unwrap();
+    assert_eq!(u32::from_le_bytes(resaved[8..12].try_into().unwrap()), 8);
+    let mut loaded = Game::new();
+    loaded
+        .sim
+        .load_game(decode(&resaved, &LIMITS).unwrap())
+        .unwrap();
+    assert_eq!(loaded.sim.world().build().orders().len(), 1);
+    loaded.sim.world_mut().complete_orders();
+    assert_eq!(
+        (loaded.cell(20, 20).cost, loaded.cell(20, 20).marking),
+        (13, Marking::Preferred)
+    );
+}
+
+#[test]
 fn workers_build_a_marking_and_leave_the_floor_intact() {
     let mut game = Game::new();
     game.accepted(delivery_point());

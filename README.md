@@ -39,7 +39,9 @@ OpenAirside ist eine freie, eigenständig entwickelte Flughafenmanagementsimulat
 
 ## Quick Start
 
-Lauffähig ist ein Spielfenster mit Simulationskern, Personen auf dem Spielfeld, einem Debug-Panel (Schritt 2.7) und seit Schritt 3.1b dem Bauen von Böden, Wänden und Sitzbänken in einem neuen Spiel (Schaltfläche „Neues Spiel“ unten in der Mitte oder Konsole `newgame`). Seit Schritt 3.1c ist ein neues Spiel Gelände, und Bauen kostet Zeit: Zuerst eine **Anlieferstelle** setzen; ihre zehn Bauarbeiter tragen Material zu den geplanten Bauten (durchscheinend gezeichnet) und bauen sie. In 3.3 können auf vorhandenem Boden Wege bevorzugt oder als zu meiden markiert und Markierungen wieder entfernt werden; auch diese Aufträge führen Bauarbeiter aus. Das neue Spielstandformat 7 lädt keine Spielstände aus Format 6. Ein spielbares Spiel ist es noch nicht.
+Lauffähig ist ein Spielfenster mit Simulationskern, Personen auf dem Spielfeld, einem Debug-Panel (Schritt 2.7) und seit Schritt 3.1b dem Bauen von Böden, Wänden und Sitzbänken in einem neuen Spiel (Schaltfläche „Neues Spiel“ unten in der Mitte oder Konsole `newgame`). Seit Schritt 3.1c ist ein neues Spiel Gelände, und Bauen kostet Zeit: Zuerst eine **Anlieferstelle** setzen; ihre zehn Bauarbeiter tragen Material zu den geplanten Bauten (durchscheinend gezeichnet) und bauen sie. In 3.3 können auf vorhandenem Boden Wege bevorzugt oder als zu meiden markiert und Markierungen wieder entfernt werden; auch diese Aufträge führen Bauarbeiter aus. Spielstände in Format 7 werden nach Format 8 migriert; für vorhandene Personen bleibt ihre frühere Herkunft unbekannt. Format 6 und ältere Spielstände werden nicht geladen. Ein spielbares Spiel ist es noch nicht.
+
+Über **Personenströme** lassen sich für die aktuelle Etage Aufnahmen vor und nach einem Umbau vergleichen. Herkunft und aktuelles Ziel können gefiltert werden; die Tabelle zeigt je Rasterfeld Personenzahl, gesamte Wartezeit und unbekannte Herkünfte. Die grafische Überlagerung ist noch in Arbeit.
 
 ### Voraussetzungen (für Entwicklung)
 

@@ -24,6 +24,26 @@ Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalflus
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
 
+### 2026-12-12 00:17 (Europe/Berlin) – [SESSIONENDE] – Stromdaten und Vergleich
+
+- **Ergebnis:** Freigegebene Option A nach ADR-060 umgesetzt: Personenherkunft, Migration echter Format-7-Dateien nach Format 8, begrenzte aggregierte S-7-Abfrage und textbasierter Vorher-/Nachher-Vergleich mit Herkunfts- und Zielfilter. Ein offener Markierungsauftrag bleibt beim Migrieren erhalten. Der grafische Overlay ist noch nicht eingebunden; Varianten liegen zur späteren Abnahme vor.
+- **Nachweise:** 550 TypeScript-Tests, 83,07 % Zeilen-Coverage gesamt; `flow-panel.ts` 93,05 %, `flow-analysis.ts` 97,36 %, Vergleich 100 %. Typprüfung, Lint, Build und gezielte Migrations-, Aggregations-, Port- und Vergleichstests grün. Vollständiger Rust-Lauf und CI werden nach diesem Eintrag geprüft; lokal ist kein X-Server für den Electron-Rauchtest erreichbar.
+- **Leistung:** 10.000 Personen: Snapshot Median 0,095 ms / p99 3,072 ms, Abfrage Median 0,027 ms / p99 0,074 ms. FR-017: 2.991 ms Feldaufbau und 1,123 ms p99 auf zwei vCPU, ohne Feldübernahme im Messfenster. `Person` 32 → 40 Byte; zusätzliche Snapshot-Eingabe 20 Byte pro Person, jeweils ohne Vektor- und weitere Zustandskosten.
+- **Offen/nächster Schritt:** 3.3 bleibt in Arbeit. Grafik für das Overlay auswählen und danach integrieren; weitere Engpassursachen und vollständige grafische Abnahme nachweisen. Projektinhaber hat den Merge angefordert; dafür den zugehörigen Commit und dessen CI prüfen.
+- **Bilanz:** Laufzeitmodell und Projekt-Modellklasse nicht verlässlich benannt; keine Delegation, Kontextgröße unbestimmbar. README, Verträge und Reaktiv-Quote geprüft; keine neuen Installationsschritte.
+
+### 2026-12-11 19:26 (Europe/Berlin) – [SESSIONSTART] – Strom-Overlays nach Option A
+
+- **Stand-Prüfung:** `4069a07` auf `feat/3-3-zonenregel-diagnose`, Arbeitsbaum sauber und identisch mit dem PR-Branch; `main` bei `8652653`, PR #62 zuletzt mit grüner CI und Security.
+- **Freigabe:** Projektinhaber genehmigt Option A der Vorlage: tatsächliche Herkunft speichern, Format 7 auf 8 mit unbekannter Herkunft migrieren, begrenzte aggregierte S-7-Abfrage und vergleichbare Ansichten. ADR-060 hält die Entscheidung vor Produktcode fest.
+- **Testsignal:** Rot, wenn eine echte Format-7-Datei nicht migriert, Herkunft erfunden wird oder neue Personen ihre Herkunft beim Rundlauf verlieren. Weitere Tests prüfen Aggregation, Filter, Grenzen und den Vergleich vor/nach Umbau. Leistung und plattformübergreifende CI sind Abschlussbedingungen.
+- **Teilnachweise:** Eine vor der Umstellung erzeugte echte Format-7-Datei mit 2.000 Personen migriert und speichert erneut als Format 8; alle migrierten Herkünfte bleiben auch beim erneuten Laden unbekannt. Neue Personen behalten unterschiedliche Startzellen und die Zustandsprüfsumme beim Rundlauf. Aggregierte Abfrage, Portübergabe und Vergleichslogik bestehen gezielte Tests; der vorherige Rotlauf meldete Format 7 statt 8 beziehungsweise eine nicht akzeptierte Flow-Abfrage.
+- **Messung:** Release-Probe auf zwei vCPU, 10.000 Personen und 4.096 Felder: Snapshot-Aufbau Median 0,095 ms / p99 3,072 ms, Abfrage Median 0,027 ms / p99 0,074 ms (50 Messungen nach 5 Aufwärmläufen). Gemessene Datensatzgrößen: Person 40 Byte, zusätzliche Snapshot-Eingabe 20 Byte je Person; ohne Vektor- und weitere Zustandskosten. FR-017 isoliert mit je einem Simulations- und Hintergrundthread: 2.991 ms Feldaufbau, 1,123 ms p99; keine Feldübernahme im Messfenster.
+- **Grafik:** Drei Entwürfe für die Stromdarstellung in 8, 16 und 32 Pixeln sowie einem Vorher-/Nachher-Ausschnitt geprüft; Quellen bestehen die Palette-/SVG-Prüfung. Auswahl und Freigabe der Spielgrafik stehen noch aus; die Entwürfe wurden nicht eingebunden.
+- **Weitere Gegenproben:** Ein auf `4069a07` erzeugter Format-7-Spielstand mit offenem Markierungsauftrag übersteht Migration, erneutes Speichern und Fertigstellung. Ein Terminal-Szenario zeigt bei gleichem Ausgangszustand 300 Takte nach Verbesserung 4.473 gegenüber 2.712 aggregierten Wartetakten; die Abfrage stimmt mit unabhängig ermittelten Stationswerten überein. Das vorhandene Zahlenpanel vergleicht dieselben Filter und Zeitpunkte; die grafische Überlagerung bleibt offen.
+- **Speichervergleich:** `Person` misst auf diesem Host in Format 7 32 Byte und in Format 8 40 Byte; die zusätzliche Snapshot-Eingabe misst 20 Byte pro Person. Tatsächlicher Gesamtverbrauch hängt von Puffern und Kapazitäten ab.
+- **Modell:** Laufzeitmodell und Projekt-Modellklasse nicht verlässlich benannt; keine Delegation.
+
 ### 2026-12-11 18:38 (Europe/Berlin) – [SESSIONENDE] – Bodenmarkierungen und Wartezeiten
 
 - **Dauer und Ergebnis:** Rund 32 Minuten. Nach Freigabe Variante A und Datenmodell nach ADR-059 umgesetzt; Spielstandformat 7, Bauaufträge und erhaltene Bodenkosten. Zusätzlich hebt das Stationspanel längste aktuelle Wartezeiten einschließlich Gleichstand hervor.

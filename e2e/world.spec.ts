@@ -46,6 +46,14 @@ test("the world follows four session changes and a build action", async () => {
     await expect(window.getByRole("button", { name: "Mark preferred route" })).toBeVisible();
     await expect(window.getByRole("button", { name: "Mark route to avoid" })).toBeVisible();
     await expect(window.getByRole("button", { name: "Remove marking" })).toBeVisible();
+    await window.getByRole("button", { name: "Passenger flows" }).click();
+    await window.getByRole("button", { name: "Capture before" }).click();
+    await expect(window.locator("#flow")).toContainText("after capture missing", {
+      timeout: 30_000,
+    });
+    await window.getByRole("button", { name: "Capture after" }).click();
+    await expect(window.locator("#flow")).toContainText("after: tick", { timeout: 30_000 });
+    await window.getByRole("button", { name: "Passenger flows" }).click();
 
     // 1: a new game on 1536 cells has 48 × 48 blocks and no object.
     await run("newgame 1536");

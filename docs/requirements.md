@@ -218,7 +218,7 @@ Spalte „Fahrplan-Schritt": Schritt-ID aus `docs/fahrplan.md`. Spalte „Test":
 
 | ID | Anforderung | Säule | Anwendungsfall | Priorität | Prüfbare Akzeptanz | Fahrplan-Schritt | Test (ab Klasse G) | Status |
 |---|---|---|---|---|---|---|---|---|
-| FR-057 | Strom-Overlays: Dichte, Wartezeit, Herkunft und Ziel; Vergleich vor und nach einem Umbau (2026-10-29) | S2 | UC-011, UC-018 | Muss | Wartezeit-Overlay in 3.2; Vergleich zweier Zeitpunkte im selben Bild | 3.2, 3.3 | `app/overlays.test.ts`, `core/tests/flow_stats.rs` | OFFEN |
+| FR-057 | Strom-Overlays: Dichte, Wartezeit, Herkunft und Ziel; Vergleich vor und nach einem Umbau (2026-10-29) | S2 | UC-011, UC-018 | Muss | Wartezeit-Overlay in 3.2; Vergleich zweier Zeitpunkte im selben Bild | 3.2, 3.3 | `app/overlays.test.ts`, `core/tests/flow_stats.rs` | OFFEN (aggregierte Stromdaten und textbasierter Vergleich in Arbeit; grafische Overlays ausstehend) |
 | FR-058 | Engpass-Diagnose: die schlimmsten Engpässe mit Ursache (Kapazität, Weg, Personal) (2026-10-29) | S2 | UC-011 | Muss | jede Wartezeit über einer Schwelle mit Ursache abrufbar | 3.3 | `core/tests/bottlenecks.rs` | OFFEN |
 | FR-067 | Bestandsflughafen als Startform und Einstieg (2026-10-29) | S1, G | UC-001, UC-013 | Muss | kleiner Bestandsflughafen auf Gelände mit einem lösbaren Engpass; Ausgangspunkt der ersten Lektion | 3.2, 5.1 | `core/tests/scenarios.rs` | OFFEN |
 | FR-040 | Leistungsziel Großflughafen | B | UC-010 | Muss | Referenzszenario (3 Terminals U-Form, 2 Bahnen, ~17 Gates, ≥ 10.000 Personen): 60 FPS bei Höchstgeschwindigkeit ohne Rückstand auf Referenz-Hardware | 1.5, 4.1, 7.2 | `e2e/perf_reference.spec.ts` | OFFEN |

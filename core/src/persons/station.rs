@@ -50,7 +50,7 @@ impl Phase {
             _ => None,
         }
     }
-    fn waiting(self) -> bool {
+    pub(super) fn waiting(self) -> bool {
         matches!(self, Self::Backlog | Self::Queue { .. } | Self::ToService)
     }
 }

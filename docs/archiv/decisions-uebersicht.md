@@ -65,3 +65,4 @@ Bei jeder neuen Entscheidung diese vollständige Übersicht mitpflegen.
 | 057 | 2026-12-03 | Aktiv | REAKTIV | DEPLOYMENT | Build/CI | Electron-Binärdatei vor dem CI-Rauchtest installieren |
 | 058 | 2026-12-11 | Lokal geprüft, CI offen | REAKTIV | SECURITY, STACK | Sicherheit | serde_json gegen bekannte Sicherheitslücken aktualisieren |
 | 059 | 2026-12-11 | Freigegeben, in Arbeit | REAKTIV | DATENMODELL, SCHNITTSTELLE, MODUL | Datenmodell, Verträge | Bodenmarkierungen als getrennte Bauschicht |
+| 060 | 2026-12-11 | Freigegeben, in Arbeit | REAKTIV | DATENMODELL, SCHNITTSTELLE, MODUL, PERFORMANCE | Datenmodell, Verträge | Herkunftserfassung und aggregierte Strom-Overlays |

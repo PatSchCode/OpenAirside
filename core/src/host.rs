@@ -176,29 +176,34 @@ impl PortHost {
     /// (S-7 "Konsistenz"), outside the simulation step.
     fn query(&self, id: u32, query: &Query) -> Outgoing {
         let session = self.announced;
-        let result = |dictionary, detail, catalog, terminal_stations| ServerMessage::QueryResult {
-            session,
-            id,
-            dictionary,
-            detail,
-            catalog,
-            terminal_stations,
-        };
+        let result =
+            |dictionary, detail, catalog, terminal_stations, flow| ServerMessage::QueryResult {
+                session,
+                id,
+                dictionary,
+                detail,
+                catalog,
+                terminal_stations,
+                flow,
+            };
         match answer(query, &self.front) {
             Ok(Answer::Table(buf)) => Outgoing::Binary {
-                message: result(None, None, None, None),
+                message: result(None, None, None, None, None),
                 buf,
             },
             Ok(Answer::Dictionary(dictionary)) => {
-                Outgoing::Message(result(Some(dictionary), None, None, None))
+                Outgoing::Message(result(Some(dictionary), None, None, None, None))
             }
-            Ok(Answer::Detail(detail)) => Outgoing::Message(result(None, Some(detail), None, None)),
+            Ok(Answer::Detail(detail)) => {
+                Outgoing::Message(result(None, Some(detail), None, None, None))
+            }
             Ok(Answer::Catalog(catalog)) => {
-                Outgoing::Message(result(None, None, Some(catalog), None))
+                Outgoing::Message(result(None, None, Some(catalog), None, None))
             }
             Ok(Answer::TerminalStations(stations)) => {
-                Outgoing::Message(result(None, None, None, Some(stations)))
+                Outgoing::Message(result(None, None, None, Some(stations), None))
             }
+            Ok(Answer::Flow(flow)) => Outgoing::Message(result(None, None, None, None, Some(flow))),
             Err(code) => Outgoing::Message(ServerMessage::QueryError {
                 session,
                 id,
@@ -664,6 +669,27 @@ mod tests {
                 ..
             })] if entries.is_empty()
         ));
+        let out = ask(
+            &mut host,
+            12,
+            Query::Flow {
+                area: crate::geometry::CellRect {
+                    floor: 0,
+                    x0: 0,
+                    y0: 0,
+                    x1: 64,
+                    y1: 64,
+                },
+                bucket: 16,
+                origin: crate::query::OriginFilter::Any,
+                target: None,
+            },
+        );
+        assert!(
+            matches!(out.as_slice(), [Outgoing::Message(ServerMessage::QueryResult {
+            id: 12, flow: Some(flow), ..
+        })] if flow.bins.iter().map(|bin| bin.count).sum::<u32>() == 10)
+        );
         let out = ask(
             &mut host,
             10,

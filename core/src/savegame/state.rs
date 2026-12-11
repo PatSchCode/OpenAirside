@@ -15,14 +15,14 @@ use crate::build::{BlockPool, Blocks, SavedBlock, SavedBuild};
 use crate::geometry::MapSize;
 use crate::internal::Entry;
 use crate::persons::workers::Worker;
-use crate::persons::{MAX_PERSONS, Person, Persons};
+use crate::persons::{MAX_PERSONS, Person, PersonV7, Persons};
 use crate::text::Reason;
 use crate::time::{Speed, Tick};
 use crate::wayfinding::SavedWayfinding;
 use crate::world::{RestoredWorld, SavedWorld, World, WorldSnapshot};
 
 /// The complete world state section, serialised with postcard (ADR-027),
-/// format version 6 (ADR-039, ADR-045, ADR-048, ADR-054): tick, speed, map, the blocks of
+/// format version 8 (ADR-039, ADR-045, ADR-048, ADR-054, ADR-060): tick, speed, map, the blocks of
 /// the grid (stored once even if several tables share them), then one part
 /// per domain module in their order and the internal events carried into
 /// the next step.
@@ -38,6 +38,36 @@ pub(crate) struct SavedState {
     /// Construction workers of the module "Personen" (format 4, ADR-045).
     workers: Vec<Worker>,
     events: Vec<Entry>,
+}
+
+/// The exact format-7 record, decoded separately before origin is added.
+#[derive(Deserialize)]
+pub(crate) struct SavedStateV7 {
+    tick: Tick,
+    speed: Speed,
+    map: MapSize,
+    blocks: Vec<SavedBlock>,
+    build: SavedBuild,
+    wayfinding: SavedWayfinding,
+    persons: Vec<PersonV7>,
+    workers: Vec<Worker>,
+    events: Vec<Entry>,
+}
+
+impl From<SavedStateV7> for SavedState {
+    fn from(old: SavedStateV7) -> Self {
+        Self {
+            tick: old.tick,
+            speed: old.speed,
+            map: old.map,
+            blocks: old.blocks,
+            build: old.build,
+            wayfinding: old.wayfinding,
+            persons: old.persons.into_iter().map(Person::from).collect(),
+            workers: old.workers,
+            events: old.events,
+        }
+    }
 }
 
 impl SavedState {
