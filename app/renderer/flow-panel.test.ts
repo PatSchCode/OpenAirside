@@ -13,6 +13,9 @@ class Element {
   attributes = new Map<string, string>();
   listeners = new Map<string, () => void>();
   constructor(readonly tag: string) {}
+  getContext(): null {
+    return null;
+  }
   append(...elements: Element[]): void {
     this.children.push(...elements);
   }
@@ -51,7 +54,14 @@ describe("flow panel", () => {
     const doc = { createElement: (tag: string) => new Element(tag) } as unknown as Document;
     const box = new Element("aside");
     const send = vi.fn().mockReturnValueOnce(1).mockReturnValueOnce(2);
-    const panel = new FlowPanel(doc, box as unknown as HTMLElement, new Localizer("de"), send);
+    const overlay = vi.fn();
+    const panel = new FlowPanel(
+      doc,
+      box as unknown as HTMLElement,
+      new Localizer("de"),
+      send,
+      overlay,
+    );
     panel.context(3, 64, 64, 0);
     box.button("Vorher aufnehmen").fire("click");
     expect(send).toHaveBeenLastCalledWith({
@@ -80,22 +90,37 @@ describe("flow panel", () => {
     };
     panel.receive(3, 1, before);
     expect(box.text).toContain("Vorher: Tick 20; Nachher-Aufnahme fehlt");
+    expect(overlay).toHaveBeenLastCalledWith(before);
     box.button("Nachher aufnehmen").fire("click");
     const after = structuredClone(before);
     after.tick = 50;
     after.bins[0] = { count: 1, unknownOrigin: 0, waitingTicks: 3 };
     panel.receive(3, 2, after);
+    expect(overlay).toHaveBeenLastCalledWith(after);
     expect(box.text).toContain("Vorher: Tick 20; nachher: Tick 50");
     expect(box.text).toContain("(0, 0): 3 → 1; 3 → 1 s; ? 1 → 0");
+    box.button("Vorher auf Karte").fire("click");
+    expect(overlay).toHaveBeenLastCalledWith(before);
+    panel.context(3, 64, 64, 1);
+    expect(overlay).toHaveBeenLastCalledWith(undefined);
+    panel.context(3, 64, 64, 0);
+    expect(overlay).toHaveBeenLastCalledWith(before);
     panel.context(4, 64, 64, 0);
     expect(box.text).not.toContain("Vorher: Tick 20");
+    expect(overlay).toHaveBeenLastCalledWith(undefined);
   });
 
   it("sends origin and station filters and rejects an invalid start cell", () => {
     const doc = { createElement: (tag: string) => new Element(tag) } as unknown as Document;
     const box = new Element("aside");
     const send = vi.fn().mockReturnValue(4);
-    const panel = new FlowPanel(doc, box as unknown as HTMLElement, new Localizer("de"), send);
+    const panel = new FlowPanel(
+      doc,
+      box as unknown as HTMLElement,
+      new Localizer("de"),
+      send,
+      vi.fn(),
+    );
     panel.context(2, 64, 64, 0);
     panel.stations([
       {

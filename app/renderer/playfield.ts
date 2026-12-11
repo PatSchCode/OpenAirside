@@ -20,6 +20,7 @@ import {
   Rectangle,
   Sprite,
   Texture,
+  Text,
   UPDATE_PRIORITY,
 } from "pixi.js";
 // Replaces the eval-based particle upload, so that the CSP needs no 'unsafe-eval' (spike 1.3).
@@ -29,6 +30,8 @@ import type { FrameFilter } from "../src/generated/FrameFilter.js";
 import { type AtlasIndex, bundledIndex, chooseTier, lookup, textureBytes } from "./atlas.js";
 import { type Camera, centerCamera, fitCamera, pan, visibleRect, zoomAt } from "./camera.js";
 import { type Frame, type PersonRecord, readPerson } from "./frame-reader.js";
+import type { FlowStats } from "../src/generated/FlowStats.js";
+import { flowCells, visibleFlowLabels, type FlowCell } from "./flow-overlay.js";
 import { GpuName } from "./gpu-name.js";
 import { densestSpot } from "./hotspot.js";
 import type { AtlasInfo, View } from "./measure.js";
@@ -127,6 +130,12 @@ export class Playfield {
   readonly #world = new Container();
   readonly #bounds = new Graphics();
   readonly #preview = new Container();
+  readonly #flow = new Container();
+  readonly #flowShapes = new Graphics();
+  readonly #flowLabels = new Container();
+  readonly #flowText: Text[] = [];
+  #flowCells: FlowCell[] = [];
+  #flowFloor: number | undefined;
   /** Frames rendered so far. */
   #renders = 0;
   #previewWaiters: { since: number; resolve: (drawn: { frames: number; at: number }) => void }[] =
@@ -165,7 +174,8 @@ export class Playfield {
       objectTexture: (name) => this.#objectTexture(name),
       drawTile: (ctx, name, dx, dy, px) => this.#drawTile(ctx, name, dx, dy, px),
     });
-    this.#world.addChild(this.#bounds, this.#view.layer, this.#preview, this.#persons);
+    this.#flow.addChild(this.#flowShapes, this.#flowLabels);
+    this.#world.addChild(this.#bounds, this.#view.layer, this.#flow, this.#preview, this.#persons);
     app.stage.addChild(this.#world);
     this.#applyTier();
     app.ticker.add(() => {
@@ -306,6 +316,7 @@ export class Playfield {
   /** Shows the floor above (`+1`) or below (`-1`). */
   changeFloor(step: number): void {
     this.#floor = Math.min(MAX_FLOOR, Math.max(MIN_FLOOR, this.#floor + step));
+    this.#updateFlowLabels();
   }
 
   /** Points the camera for the measurement series (step 2.7). */
@@ -319,6 +330,60 @@ export class Playfield {
     const x = view.x + Math.cos(view.angle) * view.radius;
     const y = view.y + Math.sin(view.angle) * view.radius;
     this.#setCamera(centerCamera(view.zoom, x, y, width, height));
+  }
+
+  /** Displays one captured flow snapshot over the matching floor. */
+  showFlow(stats: FlowStats | undefined): void {
+    this.#flowFloor = stats?.area.floor;
+    this.#flowCells = stats === undefined ? [] : flowCells(stats);
+    this.#flowShapes.clear();
+    for (const cell of this.#flowCells) {
+      this.#flowShapes
+        .rect(
+          cell.x + cell.width / 32,
+          cell.y + cell.height / 32,
+          (cell.width * 30) / 32,
+          (cell.height * 30) / 32,
+        )
+        .fill({ color: 0xc8433b, alpha: 0.55 })
+        .stroke({ color: 0x262a30, width: Math.min(cell.width, cell.height) / 32 });
+    }
+    this.#updateFlowLabels();
+  }
+
+  #updateFlowLabels(): void {
+    this.#flow.visible = this.#flowFloor !== undefined && this.#flowFloor === this.#floor;
+    const { width, height } = this.#app.screen;
+    const cells = this.#flow.visible
+      ? visibleFlowLabels(
+          this.#flowCells,
+          visibleRect(this.#camera, width, height),
+          this.#camera.zoom,
+          256,
+        )
+      : [];
+    while (this.#flowText.length < cells.length) {
+      const label = new Text({
+        text: "",
+        style: { fontFamily: "sans-serif", fontSize: 14, fontWeight: "bold", fill: 0x262a30 },
+      });
+      label.anchor.set(0.5);
+      this.#flowText.push(label);
+      this.#flowLabels.addChild(label);
+    }
+    for (const [i, label] of this.#flowText.entries()) {
+      const cell = cells[i];
+      label.visible = cell !== undefined;
+      if (cell === undefined) continue;
+      label.text = String(cell.count);
+      label.position.set(cell.x + cell.width / 2, cell.y + cell.height / 2);
+      const pixels = Math.min(
+        20,
+        Math.min(cell.width, cell.height) * this.#camera.zoom * 0.7,
+        (cell.width * this.#camera.zoom * 0.9) / (label.text.length * 0.65),
+      );
+      label.scale.set(pixels / (14 * this.#camera.zoom));
+    }
   }
 
   /** Centre of the densest 16 × 16 cells among the persons drawn now. */
@@ -385,6 +450,7 @@ export class Playfield {
       this.#map = { width: mapWidth, height: mapHeight };
       this.#view.reset(mapWidth, mapHeight);
       this.setPreview([]);
+      this.showFlow(undefined);
     }
     if (resized) {
       this.#bounds.clear().rect(0, 0, mapWidth, mapHeight).fill(0x1d232b);
@@ -523,6 +589,7 @@ export class Playfield {
     this.#camera = camera;
     this.#world.scale.set(camera.zoom);
     this.#world.position.set(-camera.x * camera.zoom, -camera.y * camera.zoom);
+    this.#updateFlowLabels();
     if (zoomed) {
       this.#applyTier();
       const scale = this.#personScale();

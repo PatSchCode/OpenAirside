@@ -334,7 +334,15 @@ async function start(): Promise<void> {
     void api?.logs.write("debug", `missing text ${key}`).catch(() => undefined);
   });
   if (flowBox !== null) {
-    flowPanel = new FlowPanel(document, flowBox, i18n, (query) => client?.query(query) ?? 0);
+    flowPanel = new FlowPanel(
+      document,
+      flowBox,
+      i18n,
+      (query) => client?.query(query) ?? 0,
+      (stats) => {
+        playfield.showFlow(stats);
+      },
+    );
     if (flowButton instanceof HTMLButtonElement) {
       const label = (): void => {
         flowButton.textContent = i18n.t("ui.flow.open");

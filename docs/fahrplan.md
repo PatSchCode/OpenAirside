@@ -12,7 +12,7 @@
 - **Laufende Phase:** Phase 3 – Vertikaler Schnitt „Kleiner Flughafen“; Phase 2 abgeschlossen am 2026-10-19 (ADR-036, archiviert in [`docs/archiv/fahrplan-phase-2.md`](archiv/fahrplan-phase-2.md))
 - **Phasentyp:** UMSETZUNG (mit Entwurfs- und Erkundungsschritten 3.7, 3.8, 3.11, 3.12, 3.13, Phasentyp-Kontext ERKUNDUNG)
 - **Zuletzt abgeschlossen:** 3.11 `[ERLEDIGT]`. [Messung und Empfehlung](../spikes/3.11-suche-feinwege/README.md) sind mit PR #55 in `main`.
-- **Aktiver Schritt:** 3.3 `[IN ARBEIT]`. Das Stationspanel unterscheidet Personalzonen, Land-/Luftseitenregel, baulich unterbrochene Fußwege und fehlende Stationen. Nachweise laufen.
+- **Aktiver Schritt:** 3.3 `[IN ARBEIT]`. Das Stationspanel unterscheidet Personalzonen, Land-/Luftseitenregel, baulich unterbrochene Fußwege und fehlende Stationen. Gefilterte Stromaufnahmen erhalten eine Kartenüberlagerung und Rastervergleich; weitere Engpassursachen und grafische Abnahme bleiben offen.
 - **Nächster Schritt:** Freigegebene Stromdaten und Format-7-Migration nach ADR-060 implementieren und prüfen; anschließend vergleichbare Overlays und Engpassursachen in 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
 - **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 8 / 10 über ADR-051 bis ADR-060; Reflexion zu den Strom-Overlays in ADR-060.
 
