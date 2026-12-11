@@ -650,6 +650,10 @@ pub(super) fn points(
                 && let Some(fields) = fields
                 && let Some(reason) = if fields.blocked_by_staff_zone(p.target, p.pos()) {
                     Some(PathBlockReason::StaffZone)
+                } else if out.path_block_reason != Some(PathBlockReason::StaffZone)
+                    && fields.blocked_by_zone_rule(p.target, p.pos())
+                {
+                    Some(PathBlockReason::ZoneRule)
                 } else if out.path_block_reason.is_none()
                     && fields.passenger_walkway_disconnected(p.target, p.pos())
                 {

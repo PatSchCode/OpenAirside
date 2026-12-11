@@ -104,6 +104,11 @@ describe("terminal lesson (3.2)", () => {
     expect(box.text).not.toContain("Staff-only area blocks the route.");
     i18n.use("de", BUNDLED.get("de") ?? new Map());
     expect(box.text).toContain("Keine durchgehende Fußverbindung.");
+    checkIn.pathBlockReason = "zoneRule";
+    panel.lesson.snapshot(1, points);
+    expect(box.text).toContain("Zonenregel blockiert den Weg.");
+    i18n.use("en", BUNDLED.get("en") ?? new Map());
+    expect(box.text).toContain("Zone access rules block the route.");
     i18n.use("en", BUNDLED.get("en") ?? new Map());
     delete checkIn.pathBlockReason;
     panel.lesson.snapshot(1, points);

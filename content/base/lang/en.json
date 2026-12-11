@@ -128,6 +128,7 @@
         "ui.terminal.station": "{name}: {waiting} waiting ({backlog} before the line); longest wait {wait} s; service {service} s/person.",
         "ui.terminal.blocked": "Route blocked – check station access.",
         "ui.terminal.staffZone": "Staff-only area blocks the route.",
+        "ui.terminal.zoneRule": "Zone access rules block the route.",
         "ui.terminal.noWalkingRoute": "No continuous walking route.",
         "ui.terminal.disconnected": "Core disconnected. Please try again.",
         "ui.terminal.checkIn": "Check-in",

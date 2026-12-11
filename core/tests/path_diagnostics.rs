@@ -66,7 +66,36 @@ fn a_wall_through_the_only_passage_has_a_distinct_diagnosis() {
         UNREACHABLE
     );
     world.step(&pool, &pool, 0, true);
-    assert_eq!(check_in_status(&world, 1), (true, None), "zone rule only");
+    assert_eq!(
+        check_in_status(&world, 1),
+        (true, Some("zoneRule".into())),
+        "zone rule only"
+    );
+    let security = CellPos {
+        x: entry.x - 1,
+        ..entry
+    };
+    let security_original = world.build().grid().cell(security).unwrap();
+    let mut security_cell = security_original;
+    security_cell.zone = Zone::Security as u8;
+    world
+        .build_mut()
+        .grid_mut()
+        .set(security, security_cell)
+        .unwrap();
+    assert_eq!(check_in_status(&world, 1).1, None, "old zone field");
+    world.rebuild_fields_now(&pool);
+    assert!(world.wayfinding().fields().dir(check_in, start) < ARRIVED);
+    assert_eq!(
+        check_in_status(&world, 1),
+        (false, None),
+        "legal security route"
+    );
+    world
+        .build_mut()
+        .grid_mut()
+        .set(security, security_original)
+        .unwrap();
     world.build_mut().grid_mut().set(entry, original).unwrap();
     world.rebuild_fields_now(&pool);
     world.step(&pool, &pool, 1, true);
@@ -82,6 +111,15 @@ fn a_wall_through_the_only_passage_has_a_distinct_diagnosis() {
         check_in_status(&world, 2),
         (true, Some("disconnected".into()))
     );
+    world.build_mut().grid_mut().set(entry, restricted).unwrap();
+    world.rebuild_fields_now(&pool);
+    assert_eq!(
+        check_in_status(&world, 2),
+        (true, Some("disconnected".into())),
+        "wall and zone together"
+    );
+    world.build_mut().grid_mut().set(entry, original).unwrap();
+    world.rebuild_fields_now(&pool);
 
     // Opening just one cell gives a legal detour around the remaining wall.
     world

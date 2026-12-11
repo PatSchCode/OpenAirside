@@ -246,6 +246,7 @@ export class TerminalPanel {
       if (station.blocked) {
         const message = {
           staffZone: "ui.terminal.staffZone",
+          zoneRule: "ui.terminal.zoneRule",
           disconnected: "ui.terminal.noWalkingRoute",
         } as const;
         row.textContent += ` ${t(station.pathBlockReason ? message[station.pathBlockReason] : "ui.terminal.blocked")}`;

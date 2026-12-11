@@ -127,6 +127,7 @@ function isTerminalStations(value: unknown): value is TerminalStationPoint[] {
         (station.pathBlockReason === undefined ||
           (station.blocked &&
             (station.pathBlockReason === "staffZone" ||
+              station.pathBlockReason === "zoneRule" ||
               station.pathBlockReason === "disconnected"))) &&
         isRecord(station.serviceCell) &&
         isCount(station.serviceCell.x) &&

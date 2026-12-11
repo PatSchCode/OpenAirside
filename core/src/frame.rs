@@ -151,6 +151,7 @@ pub struct PersonPoint {
 #[serde(rename_all = "camelCase")]
 pub enum PathBlockReason {
     StaffZone,
+    ZoneRule,
     Disconnected,
 }
 

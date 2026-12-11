@@ -3,4 +3,4 @@
 /**
  * A proven cause of an unreachable station approach.
  */
-export type PathBlockReason = "staffZone" | "disconnected";
+export type PathBlockReason = "staffZone" | "zoneRule" | "disconnected";

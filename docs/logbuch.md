@@ -24,6 +24,22 @@ Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalflus
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
 
+### 2026-12-11 17:42 (Europe/Berlin) – [SESSIONENDE] – Zonenregel in 3.3
+
+- **Ergebnis:** Diagnosen für die gerichtete Land-/Luftseitenregel werden im Stationspanel auf Deutsch und Englisch angezeigt; alte Rasterstände, Personalzone und bauliche Trennung bleiben getrennt. S-7 ist additiv dokumentiert, Spielstand und Bewegungsregeln bleiben unverändert.
+- **Nachweis:** Rot auf `8652653`: `cargo test -p openairside-core --locked --test path_diagnostics a_wall_through_the_only_passage_has_a_distinct_diagnosis` meldete `None` statt `zoneRule`. Nach Umsetzung vollständige Rust-Suite und gezielte Renderer-Tests grün; Vergleich mit separat berechnetem Feld grün. Pre-Commit vollständig grün; `cargo deny check` grün mit zuvor bekannten Yank-Warnungen.
+- **Leistung:** Erster Messlauf mit parallelen Tests 6.857 ms Feldaufbau und 5,192 ms p99, beide über Grenze. Nach gemeinsamer Übergangstabelle und ohne parallele Tests 3.231 ms und 1,068 ms, beide innerhalb Grenze; keine Feldübernahme im Messfenster. Einfluss von Optimierung und Last nicht isoliert.
+- **Offen:** 3.3 bleibt in Arbeit; weitere Diagnoseursachen, Feinwege, platzierbare Hinweise und Overlays. CI und plattformübergreifende Nachweise stehen aus. Keine Quick-Start-Änderung; Ablaufdaten-Register ohne neue Änderung geprüft.
+- **Bilanz:** gpt-6.1-terra laut Laufzeitkontext, Projekt-Modellklasse unbestimmbar, keine Delegation; Kontextgröße unbestimmbar. Commit und CI bei Abschluss gesondert prüfen.
+
+### 2026-12-11 17:34 (Europe/Berlin) – [SESSIONSTART] – Zonensperren in 3.3
+
+- **Stand-Prüfung:** `8652653`, neuer Branch `feat/3-3-zonenregel-diagnose`, sauber von `origin/main`; PR #61 gemergt, keine offenen PRs; CI und Security auf main grün.
+- **Auftrag:** 3.3 fortsetzen: land-/luftseitige Zonenregel als eigene Ursache von Wegsperren erklären.
+- **Testsignal:** Rot, wenn eine nur durch die Zonenregel gesperrte Anreise nicht als solche angezeigt wird; Grün verlangt zusätzlich erreichbare Wege über Sicherheitskontrollen, korrekte Trennung von Personalzone und Wand sowie keine veralteten Diagnosen. Keine Aussage über andere Sperrursachen.
+- **Vertrag:** S-7 ist belastbar; ein zusätzlicher optionaler Diagnosewert wird nach Regel-008 dokumentiert. Keine Änderung der Bewegungsregeln oder des Spielstandformats.
+- **Modell:** gpt-6.1-terra laut Laufzeitkontext; Projekt-Modellklasse unbestimmbar, keine Delegation.
+
 ### 2026-12-11 03:20 (Europe/Berlin) – [SESSIONENDE] – serde_json Sicherheitsupdate
 
 - **Ergebnis:** `serde_json` von 1.0.151 auf 1.0.157 aktualisiert; keine weiteren Lockdatei-Versionen geändert. Entscheidung und bekannte Reflexion in ADR-058.

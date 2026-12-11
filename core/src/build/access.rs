@@ -109,6 +109,14 @@ impl Rules {
         }
     }
 
+    /// Test reachability with only the directional zone rule lifted.
+    pub(crate) fn allowing_zone_crossing(self) -> Self {
+        Self {
+            zone_rule: false,
+            ..self
+        }
+    }
+
     /// Rules under which a cell is walkable if it is walkable under `self`
     /// or `other`. Only for asking where someone may stand (the cells of a
     /// set of flow fields, ADR-045); the step rules are those of `self`.
