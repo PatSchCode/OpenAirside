@@ -129,6 +129,7 @@
         "ui.terminal.complete": "Lektion geschafft: 40 Abflüge und 40 Ankünfte vollständig abgeschlossen; keine aktive Reise verbleibt.",
         "ui.terminal.counts": "Abflüge: {departures}/40 · Ankünfte: {arrivals}/40 · Aktive Reisen: {active}",
         "ui.terminal.station": "{name}: {waiting} wartend (davon {backlog} vor der Linie); längste Wartezeit {wait} s; Bedienung {service} s/Person.",
+        "ui.terminal.longestWait": "Längste Wartezeit: {names} ({wait} s).",
         "ui.terminal.blocked": "Weg blockiert – Stationszugang prüfen.",
         "ui.terminal.staffZone": "Personalzone blockiert den Weg.",
         "ui.terminal.zoneRule": "Zonenregel blockiert den Weg.",

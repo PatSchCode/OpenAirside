@@ -129,6 +129,7 @@
         "ui.terminal.complete": "Lesson complete: 40 departures and 40 arrivals fully finished; no active journey remains.",
         "ui.terminal.counts": "Departures: {departures}/40 · Arrivals: {arrivals}/40 · Active journeys: {active}",
         "ui.terminal.station": "{name}: {waiting} waiting ({backlog} before the line); longest wait {wait} s; service {service} s/person.",
+        "ui.terminal.longestWait": "Longest wait: {names} ({wait} s).",
         "ui.terminal.blocked": "Route blocked – check station access.",
         "ui.terminal.staffZone": "Staff-only area blocks the route.",
         "ui.terminal.zoneRule": "Zone access rules block the route.",

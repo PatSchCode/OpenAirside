@@ -82,6 +82,33 @@ function setup() {
 }
 
 describe("terminal lesson (3.2)", () => {
+  it("highlights the station with the longest current wait, including ties", () => {
+    const doc = { createElement: (tag: string) => new Element(tag) } as unknown as Document;
+    const box = new Element("aside");
+    const i18n = new Localizer("en");
+    const panel = new TerminalPanel(doc, box as unknown as HTMLElement, i18n, vi.fn(), vi.fn());
+    panel.lesson.reset(1);
+    const points = stations();
+    panel.lesson.snapshot(1, points);
+    expect(box.text).not.toContain("Longest wait:");
+    point(points, 0).queued = 1;
+    point(points, 1).queued = 1;
+    point(points, 2).queued = 1;
+    point(points, 0).maxWaitingTicks = 9;
+    point(points, 1).maxWaitingTicks = 30;
+    point(points, 2).maxWaitingTicks = 30;
+    panel.lesson.snapshot(1, points);
+    expect(box.text).toContain("Longest wait: Security, Gate (10 s).");
+    i18n.use("de", BUNDLED.get("de") ?? new Map());
+    expect(box.text).toContain("Längste Wartezeit: Sicherheitskontrolle, Gate (10 s).");
+    point(points, 1).maxWaitingTicks = 0;
+    point(points, 2).maxWaitingTicks = 0;
+    point(points, 1).queued = 0;
+    point(points, 2).queued = 0;
+    panel.lesson.snapshot(1, points);
+    expect(box.text).toContain("Längste Wartezeit: Check-in (3 s).");
+  });
+
   it("names both confirmed route blockages and clears the message when the route reopens", () => {
     const doc = { createElement: (tag: string) => new Element(tag) } as unknown as Document;
     const box = new Element("aside");
