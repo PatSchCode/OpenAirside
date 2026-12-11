@@ -24,6 +24,17 @@ Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalflus
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
 
+### 2026-12-11 18:06 (Europe/Berlin) – [SESSIONSTART] – Separate Bodenmarkierungen in 3.3
+
+- **Stand-Prüfung:** `2b70bf7` auf `feat/3-3-zonenregel-diagnose`, sauber und auf PR #62; Security und die abgeschlossenen CI-Jobs grün, Windows-Rauchtest zuletzt noch laufend.
+- **Freigabe:** Projektinhaber genehmigt separate Markierungsschicht mit eigenem Bauauftrag und angepasstem Spielstandformat. ADR-059 dokumentiert den konkreten Vertrag vor der Umsetzung.
+- **Grafikfreigabe:** Projektinhaber wählt am 2026-12-11 Variante A: gelbe Linie für bevorzugte Wege, rotes Kreuz für Meiden und feines weißes Kreuz zum Entfernen; Varianten wurden in 8, 16 und 32 Pixeln und im gemeinsamen Bodenraster vorgelegt.
+- **Testsignal:** Rot, wenn eine Markierung vorhandenen Boden oder seine Kosten zerstört, vor Fertigstellung wirkt, nach Entfernen den Boden verändert oder beim Speichern verloren geht. Grün verlangt zusätzlich sichtbare Darstellung, Befehls-/Schema-Validierung und FR-018-Wirkung; reale Hardware und spätere Zieltypen bleiben davon unbewiesen.
+- **Zwischenstand:** Separate Schicht, Flächenaufträge und Format 7 umgesetzt. Rust-Arbeitsbereich und gezielte Gegenproben, 541 TypeScript-Tests (82,11 % Zeilen-Coverage), Build, Grafikprüfung und Pre-Commit bestanden. FR-017 isoliert auf zwei vCPU und je einem Simulations-/Hintergrundthread: 3.313 ms Feldaufbau, 1,132 ms p99, keine Feldübernahme im Messfenster. Electron-Rauchtest lokal nicht gestartet: `xvfb-run` und ein für den Testprozess erreichbarer X-Server fehlen; CI-Nachweis steht aus. Generiertes Schema wurde erzeugt; dessen Git-Vergleich ist erst nach Commit sinnvoll.
+- **Audit:** `npm audit --omit=dev` meldet 0 Schwachstellen; `npm audit --audit-level=high` besteht. Der vollständige Audit meldet 21 mittelgradige transitive Entwicklungshinweise für `glob`/`minimatch` ohne verfügbare npm-Korrektur; keine Abhängigkeiten geändert.
+- **Quick Start:** Beschreibung der neuen Werkzeuge und der Format-6-Inkompatibilität ergänzt, keine Änderung an Installation oder Startbefehl. Frischer Klon für diese Ergänzung nicht erforderlich.
+- **Modell:** gpt-6.1-terra laut Laufzeitkontext; Projekt-Modellklasse unbestimmbar, keine Delegation.
+
 ### 2026-12-11 18:00 (Europe/Berlin) – [SESSIONENDE] – Fehlende Station in 3.3
 
 - **Ergebnis:** Das Stationspanel meldet eine fehlende Station in der verbleibenden Passagierfolge auf Deutsch und Englisch. Mehrfache Stationen allein erhalten keine fälschliche Fehlend-Diagnose; bestätigte Wegeursachen behalten Vorrang. Der Test erzeugt die Stationsfolge im Kern; ein grafisches Werkzeug zum Entfernen von Stationen ist damit nicht nachgewiesen.

@@ -13,8 +13,8 @@
 - **Phasentyp:** UMSETZUNG (mit Entwurfs- und Erkundungsschritten 3.7, 3.8, 3.11, 3.12, 3.13, Phasentyp-Kontext ERKUNDUNG)
 - **Zuletzt abgeschlossen:** 3.11 `[ERLEDIGT]`. [Messung und Empfehlung](../spikes/3.11-suche-feinwege/README.md) sind mit PR #55 in `main`.
 - **Aktiver Schritt:** 3.3 `[IN ARBEIT]`. Das Stationspanel unterscheidet Personalzonen, Land-/Luftseitenregel, baulich unterbrochene Fußwege und fehlende Stationen. Nachweise laufen.
-- **Nächster Schritt:** Verbleibende Ursachen in FR-043, Feinwege, platzierbare Hinweise und Strom-Overlays in 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
-- **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 6 / 10 über ADR-049 bis ADR-058; Sicherheitsupdate und Reflexion in ADR-058.
+- **Nächster Schritt:** Markierungsschicht und Bauaufträge nach ADR-059 prüfen; danach verbleibende Ursachen in FR-043, Feinwege und Strom-Overlays in 3.3. Die Grafik-Abnahme 3.1b-N1 bleibt offen.
+- **Offene Entscheidungen:** neue CI-Prüfungen nur nach eigener Freigabe (Q.10-N1). Reaktiv-Quote 7 / 10 über ADR-050 bis ADR-059; Sicherheitsupdate und Reflexion in ADR-058.
 
 <!-- ANCHOR:phasen-typen -->
 ## Phasen-Typen
@@ -292,7 +292,7 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 
 #### 3.3: Passagierführung und erklärbare Wegprobleme
 
-- **Status:** `[IN ARBEIT]` – FR-018 für vorhandene Bodenmarkierungen und Suche beim Stationsantritt geprüft. Platzierung, Feinwege und Diagnose bleiben in Arbeit.
+- **Status:** `[IN ARBEIT]` – FR-018 für vorhandene Bodenmarkierungen und Suche beim Stationsantritt geprüft. Separate platzierbare Markierungen nach ADR-059 in Prüfung; Feinwege und Diagnose bleiben in Arbeit.
 - **Phasentyp-Kontext:** UMSETZUNG
 - **Abhängigkeiten:** 3.11
 - **Freigabepflichtig:** nein, sofern 3.11 ohne Architekturänderung endet
@@ -309,6 +309,7 @@ Jeder Schritt folgt diesem Schema. Abweichungen nur nach Freigabe.
 - **Fußweg-Diagnose (FR-043):** Ein gemeinsamer Satz von vier Byte großen Kennungen pro Rasterzelle verbindet die für Fluggäste begehbaren Zellen über Kanten und Treppen. Zonenzugang und Wegkosten ändern die bauliche Verbindung nicht. Der Kern meldet den Grund nur, wenn Anreise und wenigstens ein gültiger Zieleintritt existieren, aber keiner dieser Eintritte im selben verbundenen Bereich liegt. Vorrang hat eine bestätigte Personalzonen-Sperre. Diagnosewerte werden nicht gespeichert.
 - **Zonenregel-Diagnose (FR-043):** Ein abgeleitetes Bitfeld je betroffenem Passagierziel markiert Anreisen, die nur bei aufgehobener Land-/Luftseitenregel möglich wären; Personalzonen bleiben wirksam. Tests prüfen eine legale Sicherheitskontrolle, veraltete Felder und zusätzliche Wände sowie den Vergleich mit einem separat berechneten Feld.
 - **Stationsdiagnose (FR-043):** Fehlt in der verbleibenden Stationsfolge eines Passagiers eine erforderliche Station, meldet das bestehende Stationspanel `missingStation`. Mehrfach vorhandene Stationen allein gelten nicht als fehlend; bestätigte Wegeursachen behalten Vorrang.
+- **Bodenmarkierungen (ADR-059):** Drei Flächenwerkzeuge beauftragen bevorzugte Wege, zu meidende Wege oder das Entfernen der Markierung. Die neue Schicht erhält den ursprünglichen Bodenwert; Format 7 speichert auch offene Aufträge und weist Format 6 vor 1.0 ab. Die grafische Variante A wurde vom Projektinhaber gewählt; der vollständige Nachweis läuft.
 - **Leistungsnachweis Zonenregel:** Referenzbenchmark auf Linux, zwei vCPU, je ein Simulations- und Hintergrundthread: 3.231 ms medianer Feldaufbau, Schritt p99 1,068 ms; Grenzen 4.000 ms und 4 ms eingehalten. Im Messfenster fand keine Feldübernahme statt. Ein erster Lauf während paralleler Tests lag bei 6.857 ms und 5,192 ms; danach wurden Zonenübergänge einmal pro Feldsatz statt pro Ziel ermittelt und ohne parallele Tests erneut gemessen. Der Einfluss beider Änderungen ist nicht getrennt gemessen.
 - **Lokale Messung:** Kleines Terminal mit 10.000 Passagieren, zwei Threads, 450 ausgewertete Takte je Variante im Release-Build. p99 mit Markierungen 0,481 ms, ohne 0,581 ms. Der unveränderte FR-017-Referenzbenchmark auf demselben Linux-Host erreicht 3,691 ms p99 und 2.899 ms medianen Feldaufbau. Der kleine Vergleich misst die neue Suche, der Referenzbenchmark prüft die bestehende Baseline.
 - **Schrittregeln im FR-017-Benchmark:** Nach dem Refactor 3.055 ms medianer Feldaufbau und 2,971 ms p99. Zwei neue Feldsätze wurden während der Messung übernommen. Die Grenzen liegen bei 4.000 ms für den Feldaufbau und 4 ms für p99.

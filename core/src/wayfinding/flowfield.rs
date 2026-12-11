@@ -14,7 +14,9 @@
 use rayon::prelude::*;
 
 use crate::build::access::{AccessProfile, Rules};
-use crate::build::grid::{BLOCK, BLOCK_CELLS, FLOORS, GridSnapshot, STAFF_ZONE, floor_index};
+use crate::build::grid::{
+    BLOCK, BLOCK_CELLS, FLOORS, GridSnapshot, Marking, STAFF_ZONE, floor_index,
+};
 use crate::build::target::Target;
 use crate::geometry::CellPos;
 
@@ -137,7 +139,15 @@ impl Topology {
             if let Some(block) = grid.block(key) {
                 flags.extend_from_slice(block.flags());
                 zone.extend_from_slice(block.zones());
-                cost.extend_from_slice(block.costs());
+                cost.extend(
+                    block
+                        .costs()
+                        .iter()
+                        .zip(block.markings())
+                        .map(|(&cost, &marking)| {
+                            Marking::from_number(marking).unwrap_or_default().cost(cost)
+                        }),
+                );
             }
         }
         Self {

@@ -104,8 +104,28 @@
           },
           "required": ["kind"],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Paint or clear guidance without replacing the underlying floor.",
+          "properties": {
+            "kind": {
+              "const": "marking",
+              "type": "string"
+            },
+            "marking": {
+              "$ref": "#/$defs/Marking"
+            }
+          },
+          "required": ["kind", "marking"],
+          "type": "object"
         }
       ]
+    },
+    "Marking": {
+      "description": "A separate player-painted guidance layer over the floor.",
+      "enum": ["none", "preferred", "avoid"],
+      "type": "string"
     },
     "ObjectEntry": {
       "additionalProperties": false,

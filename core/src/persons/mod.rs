@@ -23,7 +23,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::build::Build;
 use crate::build::access::AccessProfile;
-use crate::build::grid::{COST_NORMAL, FLOORS, GROUND_INDEX, floor_index};
+use crate::build::grid::{FLOORS, GROUND_INDEX, floor_index};
 use crate::build::target::{TerminalStation, TerminalStationKind};
 use crate::geometry::{CellPos, MapSize};
 use crate::hash::StateHasher;
@@ -622,8 +622,8 @@ fn approach_heading(p: &Person, fields: &FieldSet, build: &Build) -> u8 {
     let Some(next) = grid.cell(join) else {
         return direct;
     };
-    if here.cost != COST_NORMAL
-        || next.cost != COST_NORMAL
+    if here.marking != crate::build::grid::Marking::None
+        || next.marking != crate::build::grid::Marking::None
         || here.zone != next.zone
         || !station::can_step(build, pos, join)
     {
@@ -637,10 +637,9 @@ fn approach_heading(p: &Person, fields: &FieldSet, build: &Build) -> u8 {
             let Some(side) = fields.step_target(p.target, pos, heading) else {
                 return false;
             };
-            if !grid
-                .cell(side)
-                .is_some_and(|cell| cell.zone == here.zone && cell.cost == COST_NORMAL)
-                || !station::can_step(build, pos, side)
+            if !grid.cell(side).is_some_and(|cell| {
+                cell.zone == here.zone && cell.marking == crate::build::grid::Marking::None
+            }) || !station::can_step(build, pos, side)
             {
                 return false;
             }

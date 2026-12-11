@@ -555,6 +555,7 @@ impl Build {
                         flags,
                         zone,
                         cost,
+                        marking: cell.marking,
                         floor_kind: ty,
                         wall_kind: 0,
                     },

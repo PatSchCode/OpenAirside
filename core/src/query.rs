@@ -769,6 +769,9 @@ mod tests {
                 "base:bench",
                 "base:delivery_point",
                 "base:floor_concrete",
+                "base:marking_avoid",
+                "base:marking_clear",
+                "base:marking_preferred",
                 "base:wall_concrete"
             ]
         );

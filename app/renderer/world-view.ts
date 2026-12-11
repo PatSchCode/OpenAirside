@@ -127,7 +127,11 @@ void main() {
   vec4 d = texelFetch(uData, c, 0);
   int floorSlot = int(d.r * 255.0 + 0.5);
   int wallSlot = int(d.g * 255.0 + 0.5);
-  int zone = int(d.b * 255.0 + 0.5);
+  int packed = int(d.b * 255.0 + 0.5);
+  int zone = packed & 3;
+  int marking = (packed >> 2) & 3;
+  bool markingPlanned = (packed & 16) != 0;
+  int plannedMarking = (packed >> 5) & 3;
   int idx = wallSlot > 0 ? wallSlot : floorSlot;
   if (idx == 0) discard;
   vec4 col = tileColour(idx);
@@ -139,6 +143,18 @@ void main() {
   }
   vec3 zoneColour = zone == 1 ? vec3(0.37, 0.61, 0.31) : zone == 2 ? vec3(0.91, 0.72, 0.19) : vec3(0.78, 0.26, 0.23);
   float zoneAlpha = zone > 0 ? ${String(ZONE_ALPHA)} : 0.0;
+  if (wallSlot == 0 && (marking != 0 || markingPlanned)) {
+    int shown = markingPlanned ? plannedMarking : marking;
+    vec2 local = fract(vCell);
+    bool insideCross = local.x >= 0.15625 && local.x <= 0.84375 && local.y >= 0.15625 && local.y <= 0.84375;
+    bool stroke = shown == 1 ? (abs(local.y - 0.5) < 0.03125 && local.x >= 0.125 && local.x <= 0.875) :
+                  shown == 2 ? (insideCross && (abs(local.x - local.y) < 0.0442 || abs(local.x + local.y - 1.0) < 0.0442)) :
+                               (insideCross && (abs(local.x - local.y) < 0.0221 || abs(local.x + local.y - 1.0) < 0.0221));
+    if (stroke || uSimple > 0.5) {
+      vec3 ink = shown == 1 ? vec3(0.910, 0.718, 0.188) : shown == 2 ? vec3(0.784, 0.263, 0.231) : vec3(0.933, 0.941, 0.949);
+      col.rgb = mix(col.rgb, ink, markingPlanned ? 0.5 : 0.85);
+    }
+  }
   // Premultiplied alpha, as the normal blend mode of PixiJS expects.
   fragColor = vec4(mix(col.rgb, zoneColour, zoneAlpha) * alpha, alpha);
 }`;

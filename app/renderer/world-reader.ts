@@ -63,7 +63,7 @@ export interface WorldBlock {
   readonly flags: Uint8Array;
   /** Zone per cell. */
   readonly zone: Uint8Array;
-  /** Marking per cell: 0 none, 1 preferred route, 2 avoid. */
+  /** Low two bits: built marking. Bit 2: open marking order; bits 3–4: its intended marking. */
   readonly marking: Uint8Array;
   /** State per cell: {@link BUILT}, or {@link PLANNED} / {@link BUILDING} under an open order (then `floor` or `wall` is the planned type). */
   readonly state: Uint8Array;

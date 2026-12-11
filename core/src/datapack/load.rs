@@ -908,11 +908,13 @@ impl Stage<'_> {
             EffectKind::Floor => "floor",
             EffectKind::Wall => "wall",
             EffectKind::DeliveryPoint => "deliveryPoint",
+            EffectKind::Marking => "marking",
         };
         for (field, present, allowed) in [
             ("areaKind", spec.area_kind.is_some(), "floor"),
             ("cost", spec.cost.is_some(), "floor"),
             ("workers", spec.workers.is_some(), "deliveryPoint"),
+            ("marking", spec.marking.is_some(), "marking"),
         ] {
             if present && owner != allowed {
                 misplaced(
@@ -924,6 +926,13 @@ impl Stage<'_> {
         }
         match spec.kind {
             EffectKind::Wall => Some(Effect::Wall {}),
+            EffectKind::Marking => {
+                let Some(marking) = spec.marking else {
+                    misplaced(self, "effect.marking", "missing field `marking`");
+                    return None;
+                };
+                Some(Effect::Marking { marking })
+            }
             EffectKind::Floor => {
                 let cost = spec.cost.unwrap_or(COST_NORMAL);
                 if !(1..=MAX_COST).contains(&cost) {

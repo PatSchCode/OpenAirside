@@ -1,6 +1,6 @@
 //! Step 3.3: the live grid and the rebuilt guide agree about a blocked approach.
 
-use openairside_core::build::grid::{COST_MARKED, Zone};
+use openairside_core::build::grid::{Marking, Zone};
 use openairside_core::build::target::TerminalStationKind;
 use openairside_core::frame::Snapshot;
 use openairside_core::geometry::{CellPos, CellRect, MapSize};
@@ -216,7 +216,7 @@ fn a_staff_zone_blocks_check_in_until_the_passage_is_reopened() {
     );
     let original_start = world.build().grid().cell(start).unwrap();
     let mut marked_start = original_start;
-    marked_start.cost = COST_MARKED;
+    marked_start.marking = Marking::Preferred;
     world
         .build_mut()
         .grid_mut()

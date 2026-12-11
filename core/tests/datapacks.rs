@@ -117,12 +117,12 @@ fn base_pack_of_the_repository_loads() {
     assert_eq!(base.source, PackSource::Base);
     assert_eq!(base.id.as_deref(), Some(BASE_PACK_ID));
     assert_eq!(base.state, PackState::Active, "{:?}", base.errors);
-    // 4 objects plus the language entries and texts of `lang/` (ADR-031).
+    // 7 objects plus the language entries and texts of `lang/` (ADR-031).
     let languages = outcome.languages.list();
     let texts: u32 = languages.iter().map(|l| l.keys).sum();
     assert_eq!(
         base.entries,
-        4 + texts + u32::try_from(languages.len()).expect("few")
+        7 + texts + u32::try_from(languages.len()).expect("few")
     );
     assert!(!outcome.catalog.base_failed());
     assert_eq!(
@@ -131,6 +131,9 @@ fn base_pack_of_the_repository_loads() {
             "base:bench",
             "base:delivery_point",
             "base:floor_concrete",
+            "base:marking_avoid",
+            "base:marking_clear",
+            "base:marking_preferred",
             "base:wall_concrete"
         ]
     );
@@ -441,6 +444,57 @@ fn effect_and_blocks_follow_the_placement() {
             path.is_some_and(|p| p.starts_with("objects[0].effect")),
             "{name}"
         );
+    }
+}
+
+#[test]
+fn marking_effect_requires_an_area_and_a_valid_marking_only() {
+    use openairside_core::build::grid::Marking;
+    let user = TempDir::new("marking-effects");
+    let good = r#"{"id":"a","name":"n","placement":{"kind":"area"},"effect":{"kind":"marking","marking":"avoid"}}"#;
+    let cases = [
+        ("goodmark", good),
+        (
+            "missingmark",
+            r#"{"id":"a","name":"n","placement":{"kind":"area"},"effect":{"kind":"marking"}}"#,
+        ),
+        (
+            "badmark",
+            r#"{"id":"a","name":"n","placement":{"kind":"area"},"effect":{"kind":"marking","marking":"unknown"}}"#,
+        ),
+        (
+            "markcost",
+            r#"{"id":"a","name":"n","placement":{"kind":"area"},"effect":{"kind":"marking","marking":"avoid","cost":7}}"#,
+        ),
+        (
+            "singlemark",
+            r#"{"id":"a","name":"n","placement":{"kind":"single","width":1,"depth":1},"effect":{"kind":"marking","marking":"avoid"}}"#,
+        ),
+        (
+            "floormark",
+            r#"{"id":"a","name":"n","placement":{"kind":"area"},"effect":{"kind":"floor","marking":"avoid"}}"#,
+        ),
+    ];
+    for (name, entry) in cases {
+        pack(&user, name, &manifest(name, "1.0.0", &[]), &[entry]);
+    }
+    let names: Vec<_> = cases.iter().map(|(name, _)| *name).collect();
+    let outcome = load_user(&user, &names);
+    assert_eq!(report(&outcome, "goodmark").state, PackState::Active);
+    assert_eq!(
+        outcome.catalog.object("goodmark:a").unwrap().effect,
+        Some(Effect::Marking {
+            marking: Marking::Avoid
+        })
+    );
+    for name in [
+        "missingmark",
+        "badmark",
+        "markcost",
+        "singlemark",
+        "floormark",
+    ] {
+        assert_ne!(report(&outcome, name).state, PackState::Active, "{name}");
     }
 }
 
