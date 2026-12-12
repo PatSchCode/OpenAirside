@@ -24,6 +24,26 @@ Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalflus
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
 
+### 2026-12-12 10:45 (Europe/Berlin) – [SESSIONENDE] – Grafik-Abnahme 3.1b-N1
+
+- **Session-Dauer:** etwa 15 Minuten.
+- **Bearbeitet:** 3.1b-N1.
+- **Erreicht:** Wand B (Glasfassade) und Boden B (Teppich) liegen als `wall_concrete.svg` und `floor_concrete.svg` im Basispaket; Anzeigenamen Deutsch/Englisch angepasst. Sitzbank und Anlieferstelle bleiben. `node scripts/assets.mjs` grün, Atlasbau (`cargo run -p openairside-assets`) 8 Grafiken, 3 Seiten; `cargo test -p openairside-assets` 7/7 und Kern-Test `lang` 11/11 grün. Pre-Commit-Hooks auf den geänderten Dateien grün (TypeScript-, Rust-Hooks ohne betroffene Dateien übersprungen). Volle TypeScript-Suite lief hier nicht (Node 22 statt 26.11.1, keine `node_modules`); Nachweis über die CI des PR.
+- **Festlegung der KI:** IDs `base:wall_concrete`/`base:floor_concrete` bleiben, weil eine Umbenennung Datenpaket- und Spielstandvertrag (S-4/S-5) ändert und freigabepflichtig wäre. Die Farbnamen `concrete_floor`/`concrete_wall` der Palette bleiben ungenutzt stehen.
+- **Offen geblieben:** ggf. Umbenennung der IDs als eigener, freigabepflichtiger Vorschlag.
+- **Nächster Schritt:** 3.3 fortsetzen (Engpassursachen, `core/tests/bottlenecks.rs`).
+- **Modell-Bilanz:** Opus 5.5 laut Systemkontext, Klasse laut `project-context.md` Abschnitt 6; 3.1b-N1 empfiehlt Routine, Schritt lief oberhalb der Empfehlung (1), keine Abgabe.
+- **Kontextgröße:** nicht feststellbar.
+- **Ablaufdaten:** Electron 44 (Lebensende 2027-03-02, Vorlauf 2 Monate) erreicht seinen Vorlauf am 2027-01-02; noch nicht fällig.
+
+### 2026-12-12 10:30 (Europe/Berlin) – [SESSIONSTART] – Grafik-Abnahme 3.1b-N1
+
+- **Letzter Stand:** 3.3 in Arbeit, Strom-Overlay mit PR #63 gemergt; 3.1b-N1 offen.
+- **Geplant für diese Session:** Wahl des Projektinhabers für 3.1b-N1 übernehmen (Antwort im Projekt-Chat am 2026-12-12: „variante b“, Sitzbank und Anlieferstelle „passen“).
+- **Vorabprüfung:** Fahrplan aktueller Stand und Phase 3, Stilleitfaden Abschnitt 7, Probeentwürfe; aktive Blocker: keine.
+- **Modus/Werkzeug:** Claude Code (Cloud-Session).
+- **Modell:** Claude Opus 5.5 laut Systemkontext; keine Laufzeitabfrage verfügbar.
+
 ### 2026-12-12 00:45 (Europe/Berlin) – [SESSIONENDE] – Stromdarstellung Variante A
 
 - **Ergebnis:** Freigegebene rote Raster mit dunkler Kontur und Zahlen auf der Karte; Vorher-/Nachher-Raster nebeneinander, Umschalten und Ausblenden, Filter und Zeitpunkte wie bei der bestehenden Abfrage. Etagen- und Sitzungswechsel verbergen alte Aufnahmen. Zahlen auf der Karte erscheinen ab ausreichender Größe für höchstens 256 sichtbare Felder; die Textliste ergänzt die Übersicht.

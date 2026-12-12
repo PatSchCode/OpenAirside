@@ -6,6 +6,7 @@ Noch keine veröffentlichte Version. Der Projektstand ist v0.0.0.
 
 ### Neu
 
+- Wände sind jetzt Glasfassaden und Böden Teppich, nach der Wahl des Projektinhabers aus den Grafik-Entwürfen (3.1b-N1). Sitzbank und Anlieferstelle behalten ihre Grafik; Objekt-IDs und Spielstände bleiben unverändert.
 - Personenströme können nach Herkunft und aktuellem Ziel gefiltert und für dieselbe Etage vor und nach einem Umbau tabellarisch verglichen werden (3.3, ADR-060). Spielstände in Format 7 werden nach Format 8 migriert; die Herkunft vorhandener Personen bleibt unbekannt.
 - Bevorzugte und zu meidende Wege lassen sich auf Boden markieren; Bauaufträge und ein eigenes Werkzeug zum Entfernen erhalten den Boden (3.3, ADR-059). Spielstandformat 7 weist ältere Spielstände ab.
 - Das Terminalpanel hebt die Stationen mit der längsten aktuellen Wartezeit hervor (3.3, FR-058).
