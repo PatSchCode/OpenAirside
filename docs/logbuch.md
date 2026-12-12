@@ -24,6 +24,20 @@ Phase 3 läuft. 3.2 im freigegebenen Umfang abgeschlossen, Passagier-Minimalflus
 <!-- ANCHOR:eintraege -->
 ## Einträge (neueste oben)
 
+### 2026-12-12 00:45 (Europe/Berlin) – [SESSIONENDE] – Stromdarstellung Variante A
+
+- **Ergebnis:** Freigegebene rote Raster mit dunkler Kontur und Zahlen auf der Karte; Vorher-/Nachher-Raster nebeneinander, Umschalten und Ausblenden, Filter und Zeitpunkte wie bei der bestehenden Abfrage. Etagen- und Sitzungswechsel verbergen alte Aufnahmen. Zahlen auf der Karte erscheinen ab ausreichender Größe für höchstens 256 sichtbare Felder; die Textliste ergänzt die Übersicht.
+- **Nachweise:** Gezielte Rot-Grün-Proben für Feldkoordinaten, Ausschnitt und Etage auf Ausgangsstand `0b99977`; vollständige TypeScript-Suite 554 Tests grün, `flow-overlay.ts` 100 % Zeilen und `flow-panel.ts` 90,32 %. Renderer-Build erfolgreich. Electron-Ende-zu-Ende lokal ungeprüft: kein erreichbarer X-Server; CI prüft die ergänzten Szenarien.
+- **Offen/nächster Schritt:** 3.3 bleibt in Arbeit. CI und grafische Darstellung einschließlich realer Hardware prüfen; weitere Engpassursachen und vollständige grafische Abnahme fehlen. Keine neuen Installationsschritte; README und Fahrplan aktualisiert.
+- **Bilanz:** Dauer rund 12 Minuten; Laufzeitmodell und Projekt-Modellklasse nicht verlässlich benannt, keine Delegation, Kontextgröße unbestimmbar. Commit und CI werden nach diesem Eintrag geprüft.
+
+### 2026-12-12 00:33 (Europe/Berlin) – [SESSIONSTART] – Strom-Overlay Variante A
+
+- **Stand-Prüfung:** `0b99977` auf neuem Branch `feat/3-3-strom-overlay`, Arbeitsbaum sauber; PR #62 ist gemergt, `main` und Security waren grün, keine offenen PRs gefunden.
+- **Grafikfreigabe:** Projektinhaber wählt Variante A der vorgelegten [Entwürfe](research/3.3-strom-overlay-entwuerfe.png): transparente rote Fläche mit dunkler Kontur und Zahl. Kein neues Datenmodell oder neuer Kernvertrag.
+- **Testsignal:** Rot, wenn belegte Rasterfelder nicht an der richtigen Position, mit falschem Wert oder auf einer anderen Etage erscheinen, oder wenn unvergleichbare Aufnahmen als Vergleich gezeigt werden. Grün verlangt zusätzlich gleiche Fläche und Filter für Vorher/Nachher, Umschalten und Zurücksetzen bei Sitzungs-/Etagenwechsel sowie lesbare Zahlen neben der Farbe. Reale Referenzhardware und weitere Engpassursachen bleiben ungeprüft.
+- **Modell:** Laufzeitmodell und Projekt-Modellklasse nicht verlässlich benannt; keine Delegation.
+
 ### 2026-12-12 00:17 (Europe/Berlin) – [SESSIONENDE] – Stromdaten und Vergleich
 
 - **Ergebnis:** Freigegebene Option A nach ADR-060 umgesetzt: Personenherkunft, Migration echter Format-7-Dateien nach Format 8, begrenzte aggregierte S-7-Abfrage und textbasierter Vorher-/Nachher-Vergleich mit Herkunfts- und Zielfilter. Ein offener Markierungsauftrag bleibt beim Migrieren erhalten. Der grafische Overlay ist noch nicht eingebunden; Varianten liegen zur späteren Abnahme vor.

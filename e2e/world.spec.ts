@@ -51,8 +51,12 @@ test("the world follows four session changes and a build action", async () => {
     await expect(window.locator("#flow")).toContainText("after capture missing", {
       timeout: 30_000,
     });
+    await expect(window.locator('#flow canvas[aria-label^="Before grid overview"]')).toBeVisible();
     await window.getByRole("button", { name: "Capture after" }).click();
     await expect(window.locator("#flow")).toContainText("after: tick", { timeout: 30_000 });
+    await expect(window.locator('#flow canvas[aria-label^="After grid overview"]')).toBeVisible();
+    await window.getByRole("button", { name: "Show before on map" }).click();
+    await window.getByRole("button", { name: "Hide overlay" }).click();
     await window.getByRole("button", { name: "Passenger flows" }).click();
 
     // 1: a new game on 1536 cells has 48 × 48 blocks and no object.

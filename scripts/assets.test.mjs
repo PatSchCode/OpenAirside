@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +14,12 @@ function svg(body, width = 32, height = 32) {
 }
 
 describe("checkSvg", () => {
+  it("accepts the approved flow overlay in the project palette", () => {
+    const palette = JSON.parse(readFileSync(join(ROOT, "assets/palette.json"), "utf8"));
+    const overlay = readFileSync(join(ROOT, "assets/graphics/overlays/flow-density.svg"), "utf8");
+    expect(checkSvg(overlay, palette, ONE_CELL)).toEqual([]);
+  });
+
   it("accepts plain shapes in palette colours", () => {
     const text = svg(
       '<!-- base:x; CC0 --><g><rect x="1" y="1" width="30" height="30" fill="#8a929e" stroke="#262a30" stroke-width="1" /><path d="M0 0 L32 32" fill="none" stroke="#262a30" stroke-width="0.5"/></g>',

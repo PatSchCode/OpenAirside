@@ -72,6 +72,24 @@ for (const language of ["de", "en"]) {
       await pause.click();
       await expect(resume).toBeEnabled();
       await expect(upgrade).toBeEnabled();
+      if (!de) {
+        await window.getByRole("button", { name: "Passenger flows" }).click();
+        await window.getByRole("button", { name: "Capture before" }).click();
+        const preview = window.locator('#flow canvas[aria-label^="Before grid overview"]');
+        await expect(preview).toBeVisible({ timeout: 30_000 });
+        const containsRed = await preview.evaluate((canvas: HTMLCanvasElement) => {
+          const ctx = canvas.getContext("2d");
+          if (ctx === null) return false;
+          const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          for (let i = 0; i < pixels.length; i += 4) {
+            if ((pixels[i] ?? 0) > (pixels[i + 1] ?? 0) + 15) return true;
+          }
+          return false;
+        });
+        expect(containsRed).toBe(true);
+        await window.getByRole("button", { name: "Hide overlay" }).click();
+        await window.getByRole("button", { name: "Passenger flows" }).click();
+      }
       // Inject failures at the existing port boundary; there is no product test API.
       await window.evaluate(() => {
         const original = Reflect.get(MessagePort.prototype, "postMessage") as (

@@ -1,9 +1,10 @@
-/** Text-based flow analysis while the graphical overlay is being reviewed. */
+/** Accessible flow analysis and graphical comparison. */
 import type { CellRect } from "../src/generated/CellRect.js";
 import type { FlowStats } from "../src/generated/FlowStats.js";
 import type { OriginFilter } from "../src/generated/OriginFilter.js";
 import type { Query } from "../src/generated/Query.js";
 import type { TerminalStationPoint } from "../src/generated/TerminalStationPoint.js";
+import { drawFlowPreview } from "./flow-overlay.js";
 import { FlowAnalysis } from "./flow-analysis.js";
 import type { Localizer } from "./i18n.js";
 
@@ -24,12 +25,14 @@ export class FlowPanel {
   #y = "0";
   #originFloor = "0";
   #message = "";
+  #shown: "before" | "after" | undefined;
 
   constructor(
     private readonly doc: Document,
     private readonly container: HTMLElement,
     private readonly i18n: Localizer,
     send: (query: FlowQuery) => number,
+    private readonly showOverlay: (stats: FlowStats | undefined) => void,
   ) {
     this.model = new FlowAnalysis(send);
     i18n.onChange(() => {
@@ -40,6 +43,7 @@ export class FlowPanel {
 
   context(session: number, width: number, height: number, floor: number): void {
     const changed = session !== this.#session;
+    const floorChanged = floor !== this.#floor;
     if (changed) {
       this.model.reset();
       this.#session = session;
@@ -47,11 +51,23 @@ export class FlowPanel {
       this.#stations = [];
       this.#stationKey = "";
       this.#target = "";
+      this.#shown = undefined;
     }
     this.#width = width;
     this.#height = height;
     this.#floor = floor;
+    if (changed || floorChanged) this.#syncOverlay();
     if (changed) this.render();
+  }
+
+  #syncOverlay(): void {
+    const stats =
+      this.#shown === "before"
+        ? this.model.before
+        : this.#shown === "after"
+          ? this.model.after
+          : undefined;
+    this.showOverlay(stats?.area.floor === this.#floor ? stats : undefined);
   }
 
   stations(stations: readonly TerminalStationPoint[]): void {
@@ -79,6 +95,8 @@ export class FlowPanel {
       this.#message = "ui.flow.incompatible";
     } else {
       this.#message = "";
+      this.#shown = this.model.after === undefined ? "before" : "after";
+      this.#syncOverlay();
     }
     this.render();
   }
@@ -128,6 +146,10 @@ export class FlowPanel {
       origin,
       target,
     });
+    if (id !== 0 && capture === "after" && this.#shown === "after") {
+      this.#shown = "before";
+      this.#syncOverlay();
+    }
     this.#message = id === 0 ? "ui.flow.failed" : "ui.flow.pending";
     this.render();
   }
@@ -224,6 +246,30 @@ export class FlowPanel {
         this.#request("after");
       }),
     );
+    if (this.model.before !== undefined) {
+      controls.append(
+        button("ui.flow.showBefore", () => {
+          this.#shown = "before";
+          this.#syncOverlay();
+          this.render();
+        }),
+      );
+      if (this.model.after !== undefined)
+        controls.append(
+          button("ui.flow.showAfter", () => {
+            this.#shown = "after";
+            this.#syncOverlay();
+            this.render();
+          }),
+        );
+      controls.append(
+        button("ui.flow.hideOverlay", () => {
+          this.#shown = undefined;
+          this.#syncOverlay();
+          this.render();
+        }),
+      );
+    }
     const status = make("p", this.#message === "" ? t("ui.flow.help") : t(this.#message));
     status.setAttribute("role", "status");
     const result = make("div");
@@ -264,6 +310,27 @@ export class FlowPanel {
             : t("ui.flow.ticks", { before: before.tick, after: after.tick }),
         ),
       );
+      const previews = make("div");
+      previews.setAttribute("style", "display: flex; gap: 8px");
+      for (const [stats, key] of [
+        [before, "ui.flow.previewBefore"],
+        [after, "ui.flow.previewAfter"],
+      ] as const) {
+        if (stats === undefined) continue;
+        const figure = make("figure");
+        figure.setAttribute("style", "margin: 0; min-width: 0; flex: 1");
+        const canvas = this.doc.createElement("canvas");
+        const ratio = (stats.area.x1 - stats.area.x0) / (stats.area.y1 - stats.area.y0);
+        canvas.width = Math.max(1, Math.round(256 * Math.min(1, ratio)));
+        canvas.height = Math.max(1, Math.round(256 * Math.min(1, 1 / ratio)));
+        canvas.setAttribute("style", "width: 100%; height: auto");
+        canvas.setAttribute("aria-label", t(key, { tick: stats.tick }));
+        const ctx = canvas.getContext("2d");
+        if (ctx != null) drawFlowPreview(ctx, stats, canvas.width, canvas.height);
+        figure.append(make("figcaption", t(key, { tick: stats.tick })), canvas);
+        previews.append(figure);
+      }
+      result.append(previews);
       const rows = before.bins.flatMap((bin, i) => {
         const later = after?.bins[i];
         if (bin.count === 0 && (later?.count ?? 0) === 0) return [];
