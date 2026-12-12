@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <!-- base:floor_concrete, one cell, tiles seamlessly: joints only on the left and top edge; CC0. -->
-  <rect x="0" y="0" width="32" height="32" fill="#b3b0a8" />
-  <path d="M0 0.25 H32 M0.25 0 V32" fill="none" stroke="#8a929e" stroke-width="0.5" />
+  <!-- base:floor_concrete, one cell, tiles seamlessly: carpet with a diamond pattern (draft boden-b, chosen in 3.1b-N1); CC0. -->
+  <rect x="0" y="0" width="32" height="32" fill="#3f6fa8" />
+  <path d="M16 4 L28 16 L16 28 L4 16 Z" fill="none" stroke="#2a5b8c" stroke-width="1" />
+  <path d="M0 0 L4 0 L0 4 Z M32 0 L28 0 L32 4 Z M0 32 L0 28 L4 32 Z M32 32 L28 32 L32 28 Z" fill="#2a5b8c" />
 </svg>

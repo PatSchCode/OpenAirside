@@ -14,4 +14,4 @@ Probematerial für den Stil der Spielgrafiken, vorgelegt nach `docs/stilleitfade
 - Übersichtsseite mit den drei Atlas-Stufen und einer Beispielszene: <https://claude.ai/artifact/LcxV23uZmJj8KNjZHyeYDm> (privat, nur für den Projektinhaber).
 - **Offene Festlegung:** Für Fahrzeuge und Flugzeuge regelt der Stilleitfaden die Ausrichtung bei Drehung 0 noch nicht. Die Entwürfe zeigen die Front nach rechts (+x). Festlegung mit 3.4, passend zur Ausrichtung in S-1 Layout 2 (ADR-038).
 - **Lackierungen nach Airline:** Entwurf in 3.6 (Grundgrafik mit Farbflächen, Logo auf dem Rumpfdach, Farben der Airline; Fahrplan). Die Grundgrafik des Flugzeugs aus 3.4 wird dafür um markierte Farbflächen ergänzt.
-- **Wahl des Projektinhabers:** steht aus (2026-10-21: „vielversprechend“, noch keine abschließende Entscheidung).
+- **Wahl des Projektinhabers:** 2026-10-21 „vielversprechend“; am 2026-12-12 für Wand und Boden Variante B gewählt (Glasfassade, Teppich), übernommen nach `assets/graphics/base/` in 3.1b-N1. Check-in, Bus und Flugzeug werden mit ihren Schritten (3.2-Folgeschritt bzw. 3.4) abgenommen.
